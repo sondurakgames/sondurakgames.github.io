@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SON DURAK – City Life 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a1d22;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#f4f4f4;touch-action:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#ov{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;background:rgba(14,15,20,.78);border-radius:12px;padding:8px 12px;min-width:190px;pointer-events:none;z-index:5}
+.hud .money{font-size:24px;font-weight:900;color:#3ccf6e}
+.hud .lvl{font-size:13px;font-weight:700;opacity:.95}
+.hud .xp{height:6px;background:#555b66;border-radius:3px;margin:5px 0;overflow:hidden}
+.hud .xp i{display:block;height:100%;width:0;background:#ffc828}
+.hud .stars{font-size:20px;letter-spacing:2px;color:#666}
+.hud .stars.on{color:#ff4040;text-shadow:0 0 6px #f00}
+.hud .job{font-size:13px;color:#ffc828;font-weight:700}
+.hud .loot{font-size:13px;color:#ff8c28;font-weight:700}
+.hud .rush{font-size:15px;color:#3fd6ff;font-weight:900}
+.menu{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;display:grid;grid-template-columns:repeat(2,auto);gap:6px;z-index:6}
+.btn{border:0;border-radius:10px;padding:9px 12px;font-weight:900;font-size:13px;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(1px)}
+.b-blue{background:#3c82ff}.b-gold{background:#e0a800}.b-gray{background:#5a5f6a}.b-green{background:#2fae5e}.b-orange{background:#f08a24}.b-purple{background:#9a5cf0}.b-red{background:#e04040}.b-teal{background:#1fa89c}
+.minimap{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:12px;border:2px solid rgba(255,255,255,.25);z-index:5;pointer-events:none;background:#20242a}
+.toasts{position:fixed;top:90px;left:50%;transform:translateX(-50%);width:min(480px,92vw);display:flex;flex-direction:column;gap:6px;z-index:20;pointer-events:none}
+.toast{padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;text-align:center;opacity:.96;transition:opacity .4s}
+.k-money{background:#2fae5e}.k-warn{background:#e98a1d}.k-crime{background:#d83636}.k-level{background:#8f55ea}.k-job{background:#3c82ff}.k-info{background:#4b505b}
+.hint{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(14,15,20,.85);padding:10px 16px;border-radius:12px;font-weight:900;font-size:16px;z-index:7;display:none;white-space:nowrap}
+.hint b{background:#ffc828;color:#111;border-radius:6px;padding:1px 7px;margin-right:6px}
+.prog{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);width:220px;height:10px;background:#333;border-radius:5px;overflow:hidden;display:none;z-index:7}
+.prog i{display:block;height:100%;width:0;background:#3ccf6e}
+.speedo{position:fixed;left:12px;bottom:max(14px,env(safe-area-inset-bottom));background:rgba(14,15,20,.8);border-radius:12px;padding:6px 14px;font-weight:900;font-size:20px;display:none;z-index:5}
+.jail{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#d83636;padding:10px 18px;border-radius:12px;font-weight:900;font-size:18px;display:none;z-index:8}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:84vh;background:rgba(16,17,23,.97);border-radius:16px;z-index:30;display:none;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.panel header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 4px}
+.panel h2{font-size:20px;color:#ffc828;font-weight:900}
+.panel .sub{padding:0 16px 10px;font-size:13px;opacity:.85}
+.panel .list{overflow-y:auto;padding:0 12px 14px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;background:#232633;border-radius:10px;padding:10px 12px;gap:10px}
+.row .t{font-weight:800;font-size:15px}.row .s{font-size:12px;opacity:.75;margin-top:2px}
+.row .btn{min-width:120px;font-size:13px}
+.row .btn[disabled]{background:#4b505b;opacity:.8;cursor:default}
+.x{background:#e04040;border:0;color:#fff;font-weight:900;border-radius:9px;width:36px;height:36px;font-size:16px;cursor:pointer}
+.touch{display:none}
+.joy{position:fixed;left:24px;bottom:max(24px,env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);z-index:9}
+.joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.35)}
+.tbtns{position:fixed;right:176px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:12px;z-index:9}
+.tbtns button{width:72px;height:72px;border-radius:50%;border:0;font-size:22px;font-weight:900;color:#111}
+#tE{background:#ffc828}#tB{background:#e04040;color:#fff}
+.start{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,rgba(10,12,18,.25),rgba(10,12,18,.85));z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.start h1{font-size:clamp(40px,10vw,84px);font-weight:900;letter-spacing:3px;color:#ffc828;text-shadow:0 4px 0 #8a5a00}
+.start p{max-width:520px;opacity:.85}
+.start .btn{font-size:22px;padding:14px 40px}
+body.is-touch .minimap{top:calc(max(10px,env(safe-area-inset-top)) + 92px);bottom:auto;width:110px;height:110px}
+body.is-touch .tbtns{right:20px}
+body.is-touch .toasts{top:calc(max(10px,env(safe-area-inset-top)) + 210px)}
+@media (orientation:landscape){body.is-touch .toasts{top:max(8px,env(safe-area-inset-top));width:min(380px,40vw)}body.is-touch .toast{font-size:12px;padding:6px 9px}}
+body.is-touch .speedo{left:auto;right:20px;transform:none;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 90px);font-size:16px}
+body.is-touch .hint{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 150px)}
+body.is-touch .prog{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 130px)}
+@media (max-width:700px){.hud{min-width:150px;padding:6px 9px}.hud .money{font-size:19px}.menu .btn{font-size:11px;padding:8px 9px}.minimap{width:110px;height:110px}.tbtns{right:132px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><canvas id="ov"></canvas>
+<div class="hud"><div class="money" id="hMoney"></div><div class="lvl" id="hLvl"></div><div class="xp"><i id="hXp"></i></div><div class="stars" id="hStars">☆☆☆☆☆</div><div class="job" id="hJob"></div><div class="loot" id="hLoot"></div><div class="rush" id="hRush"></div></div>
+<div class="menu" id="menu"></div>
+<canvas class="minimap" id="mini" width="300" height="300"></canvas>
+<div class="toasts" id="toasts"></div>
+<div class="hint" id="hint"></div>
+<div class="prog" id="prog"><i></i></div>
+<div class="speedo" id="speedo"></div>
+<div class="jail" id="jail"></div>
+<div class="panel" id="panel"><header><h2 id="pTitle"></h2><button class="x" id="pClose">X</button></header><div class="sub" id="pSub"></div><div class="list" id="pList"></div></div>
+<div class="touch" id="touch"><div class="joy" id="joy"><i id="knob"></i></div><div class="tbtns"><button id="tB">■</button><button id="tE">E</button></div></div>
+<div class="start" id="start"><h1>SON DURAK</h1><p id="sHelp"></p><button class="btn b-gold" id="sPlay">▶ PLAY</button><select id="sLang" class="btn b-gray"></select></div>
+<script>
+(() => {
+"use strict";
+// ============================================================ DIL
+const L10N = {"langs": [{"code": "tr", "name": "Türkçe"}, {"code": "en", "name": "English"}, {"code": "es", "name": "Español"}, {"code": "pt", "name": "Português"}, {"code": "de", "name": "Deutsch"}, {"code": "fr", "name": "Français"}, {"code": "id", "name": "Bahasa Indonesia"}, {"code": "it", "name": "Italiano"}], "data": {"en": {"welcome": "Welcome to SON DURAK! Taxi, courier, car trading... Own the city.", "daily": "Daily login reward", "saveWarn": "Warning: save system unavailable, this session will not be saved.", "levelUp": "LEVEL UP! Level {1}", "onlyPolice": "Only police can arrest.", "carTheft": "You stole a car! You are wanted.", "bankRobbed": "BANK ROBBED!", "shiftEnd": "Shift ended.", "policeNoJob": "Police can't take jobs. Go civilian first.", "haveLoot": "You carry loot! Launder it at the Harbor Depot first.", "taxiNeedCar": "You need your car for a taxi shift. (Call it from MY CARS)", "jobStart": "{1} shift started! Go to the marked address.", "job_taksi": "Taxi Driver", "job_kurye": "Courier", "mk_customer": "CUSTOMER ADDRESS", "mk_delivery": "DELIVERY ADDRESS", "mk_depot": "HARBOR DEPOT - LAUNDER LOOT", "r_job": "{1} earnings", "r_arrest": "Arrest reward", "r_loot": "Loot laundered", "r_sold": "{1} sold", "r_prop": "Property income", "r_salary": "Police salary", "r_purchase": "Purchase - thank you!", "lootSeized": "Loot seized: {1}", "jailed": "ARRESTED! {1} s in jail, fine {2}", "arrestedBy": "{1} arrested {2}!", "caught": "{1} was caught by the police!", "notOwned": "You don't own this car.", "wait": "Wait a moment...", "exitFirst": "Get out of the vehicle first.", "noSpace": "Can't spawn a car here, move to an open road.", "carReady": "{1} is ready! Walk up and press E.", "nowCivil": "You are a civilian now.", "wantedNoPolice": "Wanted players can't join the police!", "nowPolice": "You're POLICE! Go near starred players and hold F. Salary: {1}/min", "policeNoRob": "Police can't rob the bank!", "alreadyLoot": "You already carry loot. Go to the Harbor Depot!", "bankEmpty": "The vault is empty. Refills in {1} s.", "lootInfo": "Loot: {1}. Reach the Harbor Depot without getting caught!", "bankAlarm": "🚨 CENTRAL BANK ROBBED! Police, move out!", "noLoot": "You have no loot to launder.", "stillWanted": "But you're still wanted! Escape the police.", "alreadyOwn": "You already own this car.", "notEnough": "Not enough money. Needed: {1}", "carBought": "{1} is yours! ({2})", "propBought": "{1} is yours! Earns {2} every minute.", "escaped": "You lost the police!", "released": "You're free. Be careful!", "wantedClear": "You are no longer wanted.", "needCarArrive": "Bring the customer by car!", "marketChanged": "📈 Car market changed! Buy low, sell high.", "vipActive": "You're VIP! Earnings x2 and the VIP Limo unlocked.", "diedLoot": "You died, the loot is lost.", "team_Sivil": "Civilian", "team_Polis": "Police", "level": "Level {1}", "shift": "Shift: {1}", "loot": "Loot: {1}", "jail": "IN JAIL: {1} s", "btn_garage": "🚗 MY CARS", "btn_shop": "🛒 SHOP", "btn_quit": "❌ QUIT JOB", "btn_squad": "👥 SQUAD", "btn_world": "🌍 WORLD", "btn_quick": "💬 QUICK", "btn_lang": "🌐 LANGUAGE", "chan_general": "💭 Chat: All", "chan_team": "💭 Chat: Team", "chan_squad": "💭 Chat: Squad", "galeri_title": "SON DURAK DEALERSHIP", "galeri_sub": "Prices change every 5 minutes. Buy low, sell high!", "yours": "(YOURS)", "speed": "Speed {1}", "market": "Market {1}%", "sellFor": "Sell: {1}", "buyBtn": "BUY {1}", "sellBtn": "SELL {1}", "garage_title": "MY CARS", "garage_sub": "Your car appears in front of you. Walk up and press E.", "call": "CALL", "remove_title": "Put car away", "remove_sub": "Removes your spawned car", "remove": "REMOVE", "maxSpeed": "Top speed {1}", "emlak_title": "REAL ESTATE", "emlak_sub": "Properties pay income every minute while you're online.", "income": "Income: {1} / min", "owned": "OWNED", "shop_title": "SHOP", "shop_sub": "Purchases support the game's development.", "vip_name": "⭐ VIP Membership", "vip_desc": "Earnings x2 + VIP Limousine", "active": "ACTIVE", "buy": "BUY", "soon": "SOON", "money_desc": "Added to your account instantly", "help": "Drive with arrows/WASD. JUMP to exit a car.", "kmh": "km/h", "prop_bufe": "Simit & Tea Kiosk", "prop_yikama": "Car Wash", "prop_kafe": "Bosphorus Cafe", "prop_galeri": "Dealership Branch", "prop_plaza": "Skyscraper Office", "squad_title": "SQUAD (max 4)", "squad_sub": "Invite players, chat privately, see each other through walls.", "squad_member": "Member", "squad_leader": "Leader", "invite": "INVITE", "leave": "LEAVE", "leave_title": "Leave squad", "private_title": "Private squad server", "private_sub": "Move your whole squad to a private server", "go": "GO", "inviteFrom": "{1} invited you to their squad!", "accept": "ACCEPT", "decline": "DECLINE", "inviteSent": "Invite sent to {1}.", "joinedSquad": "{1} joined the squad!", "leftSquad": "{1} left the squad.", "squadFull": "Squad is full (4/4).", "inSquadAlready": "This player is already in a squad.", "notLeader": "Only the squad leader can do this.", "teleporting": "Moving to private server...", "teleportFail": "Private servers only work in the published game.", "noPlayers": "No other players in this server yet.", "squadDisbanded": "Squad disbanded.", "world_title": "WORLD CHAT", "world_sub": "Talk with players in every server around the world.", "send": "SEND", "world_ph": "Type a message...", "worldCooldown": "Wait a few seconds between messages.", "chatRestricted": "Chat is disabled for your account.", "quick_title": "QUICK MESSAGES", "quick_sub": "Everyone sees them in their own language.", "q_help": "Help me!", "q_come": "Come here!", "q_police": "Police are coming!", "q_go": "Let's go!", "q_thanks": "Thanks!", "q_nice": "Nice one!", "q_race": "Race me!", "q_gg": "GG!", "lang_title": "LANGUAGE", "lang_sub": "Choose your language", "select": "SELECT", "pa_galeri": "Enter dealership", "pa_taksi": "Start taxi shift", "pa_kurye": "Take courier job", "pa_banka": "Rob the vault", "pa_polis": "Police / Civilian", "pa_depo": "Launder loot", "pa_emlak": "Buy property", "pa_car": "Get in", "pa_arrest": "Arrest", "btn_trade": "🔄 TRADE", "trade_title": "CAR TRADE", "trade_sub": "Pick a player to trade cars with.", "trade_btn": "TRADE", "trade_give": "Which car will you give?", "trade_want": "Which car do you want?", "trade_none": "No tradable cars.", "trade_offer_title": "TRADE OFFER", "trade_offer_sub": "{1} wants your {2} and offers {3}.", "trade_youget": "You get", "trade_yougive": "You give", "tradeSent": "Trade offer sent to {1}.", "tradeDone": "Trade done! You gave {1} and got {2}.", "tradeDeclined": "{1} declined the trade.", "tradeFailed": "Trade failed: a car is no longer available.", "tradeBusy": "That player already has a pending offer. Try again soon.", "rareDrop": "⭐ LEGENDARY CAR DROP: {1}! Follow the light beam on the map — first one there takes it!", "rareClaimed": "⭐ {1} grabbed the legendary {2}!", "rareGone": "The legendary car vanished... watch for the next drop!", "r_rareDup": "You already own {1} — cash bonus", "r_offline": "Your properties earned while you were away", "weekendOn": "🎉 WEEKEND FESTIVAL! Job earnings x2 and legendary cars drop more often!", "pa_rare": "Claim legendary car"}, "tr": {"welcome": "SON DURAK'a hoş geldin! Taksi, kurye, galeri al-sat... Şehrin sahibi ol.", "daily": "Günlük giriş ödülü", "saveWarn": "Uyarı: Kayıt sistemine ulaşılamadı, bu oturum kaydedilmeyecek.", "levelUp": "SEVİYE ATLADIN! Seviye {1}", "onlyPolice": "Sadece polisler tutuklayabilir.", "carTheft": "Araç çaldın! Aranıyorsun.", "bankRobbed": "BANKA SOYULDU!", "shiftEnd": "Mesai bitti.", "policeNoJob": "Polisken meslek yapamazsın. Önce sivile dön.", "haveLoot": "Üzerinde ganimet var! Önce Liman Depo'da boz.", "taxiNeedCar": "Taksi mesaisi için arabanla gelmelisin. (ARABALARIM menüsünden çağır)", "jobStart": "{1} mesaisi başladı! İşaretli adrese git.", "job_taksi": "Taksici", "job_kurye": "Kurye", "mk_customer": "MÜŞTERİNİN ADRESİ", "mk_delivery": "TESLİMAT ADRESİ", "mk_depot": "LİMAN DEPO - GANİMETİ BOZ", "r_job": "{1} kazancı", "r_arrest": "Tutuklama ödülü", "r_loot": "Ganimet bozduruldu", "r_sold": "{1} satıldı", "r_prop": "Mülk geliri", "r_salary": "Polis maaşı", "r_purchase": "Satın alma - teşekkürler!", "lootSeized": "Ganimete el konuldu: {1}", "jailed": "TUTUKLANDIN! {1} sn hapis, ceza {2}", "arrestedBy": "{1}, {2} adlı şüpheliyi tutukladı!", "caught": "{1} polis tarafından yakalandı!", "notOwned": "Bu araca sahip değilsin.", "wait": "Biraz bekle...", "exitFirst": "Önce araçtan in.", "noSpace": "Burada araç çıkaramazsın, açık bir yola geç.", "carReady": "{1} hazır! Yanına gidip E'ye bas.", "nowCivil": "Artık sivilsin.", "wantedNoPolice": "Aranan biri polis olamaz!", "nowPolice": "POLİS oldun! Yıldızlı oyuncuların yanına gidip F'ye basılı tut. Maaş: {1}/dk", "policeNoRob": "Polis banka soyamaz!", "alreadyLoot": "Zaten ganimet taşıyorsun. Liman Depo'ya git!", "bankEmpty": "Kasa boş. {1} sn sonra dolacak.", "lootInfo": "Ganimet: {1}. Polise yakalanmadan Liman Depo'ya ulaş!", "bankAlarm": "🚨 MERKEZ BANKA SOYULDU! Polisler göreve!", "noLoot": "Bozacak ganimetin yok.", "stillWanted": "Ama hâlâ aranıyorsun! Polisten kaç.", "alreadyOwn": "Bu araç zaten sende.", "notEnough": "Paran yetmiyor. Gereken: {1}", "carBought": "{1} senin! ({2})", "propBought": "{1} artık senin! Her dakika {2} kazandırır.", "escaped": "Polisi atlattın!", "released": "Serbest kaldın. Dikkatli ol!", "wantedClear": "Artık aranmıyorsun.", "needCarArrive": "Müşteriyi araçla getirmelisin!", "marketChanged": "📈 Galeri piyasası değişti! Ucuz al, pahalıyken sat.", "vipActive": "VIP oldun! Kazançlar x2 ve VIP Limuzin açıldı.", "diedLoot": "Öldün, ganimet kayboldu.", "team_Sivil": "Sivil", "team_Polis": "Polis", "level": "Seviye {1}", "shift": "Mesai: {1}", "loot": "Ganimet: {1}", "jail": "HAPİSTESİN: {1} sn", "btn_garage": "🚗 ARABALARIM", "btn_shop": "🛒 MAĞAZA", "btn_quit": "❌ İŞİ BIRAK", "btn_squad": "👥 EKİP", "btn_world": "🌍 DÜNYA", "btn_quick": "💬 HIZLI", "btn_lang": "🌐 DİL", "chan_general": "💭 Sohbet: Herkes", "chan_team": "💭 Sohbet: Takım", "chan_squad": "💭 Sohbet: Ekip", "galeri_title": "SON DURAK GALERİ", "galeri_sub": "Fiyatlar 5 dakikada bir değişir. Ucuzken al, pahalıyken sat!", "yours": "(SENDE)", "speed": "Hız {1}", "market": "Piyasa %{1}", "sellFor": "Sat: {1}", "buyBtn": "AL {1}", "sellBtn": "SAT {1}", "garage_title": "ARABALARIM", "garage_sub": "Çağırdığın araç önüne gelir. Binmek için yanına gidip E'ye bas.", "call": "ÇAĞIR", "remove_title": "Arabayı kaldır", "remove_sub": "Çağrılmış aracını haritadan siler", "remove": "KALDIR", "maxSpeed": "Azami hız {1}", "emlak_title": "EMLAKÇI", "emlak_sub": "Mülkler çevrimiçiyken her dakika gelir getirir.", "income": "Gelir: {1} / dk", "owned": "SAHİPSİN", "shop_title": "MAĞAZA", "shop_sub": "Satın alımlar oyunun gelişmesine destek olur.", "vip_name": "⭐ VIP Üyelik", "vip_desc": "Kazanç x2 + VIP Limuzin", "active": "AKTİF", "buy": "SATIN AL", "soon": "YAKINDA", "money_desc": "Anında hesabına eklenir", "help": "Yön tuşları/WASD ile sür. Araçtan inmek için ZIPLA.", "kmh": "km/s", "prop_bufe": "Simit & Çay Büfesi", "prop_yikama": "Oto Yıkama", "prop_kafe": "Boğaz Kafe", "prop_galeri": "Galeri Şubesi", "prop_plaza": "Gökdelen Ofis", "squad_title": "EKİP (en fazla 4)", "squad_sub": "Oyuncu davet et, özel sohbet et, birbirinizi duvar arkasından görün.", "squad_member": "Üye", "squad_leader": "Lider", "invite": "DAVET ET", "leave": "AYRIL", "leave_title": "Ekipten ayrıl", "private_title": "Ekibe özel sunucu", "private_sub": "Tüm ekibini özel bir sunucuya taşı", "go": "GEÇ", "inviteFrom": "{1} seni ekibine davet etti!", "accept": "KABUL", "decline": "REDDET", "inviteSent": "{1} adlı oyuncuya davet gönderildi.", "joinedSquad": "{1} ekibe katıldı!", "leftSquad": "{1} ekipten ayrıldı.", "squadFull": "Ekip dolu (4/4).", "inSquadAlready": "Bu oyuncu zaten bir ekipte.", "notLeader": "Bunu sadece ekip lideri yapabilir.", "teleporting": "Özel sunucuya geçiliyor...", "teleportFail": "Özel sunucu sadece yayınlanmış oyunda çalışır.", "noPlayers": "Bu sunucuda henüz başka oyuncu yok.", "squadDisbanded": "Ekip dağıldı.", "world_title": "DÜNYA SOHBETİ", "world_sub": "Dünyadaki tüm sunuculardaki oyuncularla konuş.", "send": "GÖNDER", "world_ph": "Mesaj yaz...", "worldCooldown": "Mesajlar arasında birkaç saniye bekle.", "chatRestricted": "Hesabında sohbet kapalı.", "quick_title": "HIZLI MESAJLAR", "quick_sub": "Herkes kendi dilinde görür.", "q_help": "Yardım et!", "q_come": "Buraya gel!", "q_police": "Polis geliyor!", "q_go": "Hadi gidelim!", "q_thanks": "Teşekkürler!", "q_nice": "Helal olsun!", "q_race": "Yarışalım mı?", "q_gg": "İyi oyundu!", "lang_title": "DİL", "lang_sub": "Dilini seç", "select": "SEÇ", "pa_galeri": "Galeriye Gir", "pa_taksi": "Taksi Mesaisi Başlat", "pa_kurye": "Kurye İşi Al", "pa_banka": "Kasayı Soy", "pa_polis": "Polis Ol / Sivile Dön", "pa_depo": "Ganimeti Boz", "pa_emlak": "Mülk Satın Al", "pa_car": "Arabaya Bin", "pa_arrest": "Tutukla", "btn_trade": "🔄 TAKAS", "trade_title": "ARABA TAKASI", "trade_sub": "Araba takası yapacağın oyuncuyu seç.", "trade_btn": "TAKAS", "trade_give": "Hangi arabanı vereceksin?", "trade_want": "Karşılığında hangisini istiyorsun?", "trade_none": "Takas edilebilir araba yok.", "trade_offer_title": "TAKAS TEKLİFİ", "trade_offer_sub": "{1} senin {2} arabanı istiyor, karşılığında {3} veriyor.", "trade_youget": "Alacağın", "trade_yougive": "Vereceğin", "tradeSent": "Takas teklifi {1} adlı oyuncuya gönderildi.", "tradeDone": "Takas tamam! {1} verdin, {2} aldın.", "tradeDeclined": "{1} takası reddetti.", "tradeFailed": "Takas olmadı: arabalardan biri artık mevcut değil.", "tradeBusy": "Bu oyuncunun bekleyen bir teklifi var. Biraz sonra dene.", "rareDrop": "⭐ EFSANE ARABA DÜŞTÜ: {1}! Haritadaki ışık huzmesine koş, ilk gelen alır!", "rareClaimed": "⭐ {1}, efsane {2} arabasını kaptı!", "rareGone": "Efsane araba kayboldu... sıradakini kaçırma!", "r_rareDup": "{1} zaten sende — nakit ödül", "r_offline": "Sen yokken mülklerin kazandı", "weekendOn": "🎉 HAFTA SONU FESTİVALİ! İş kazançları x2, efsane arabalar daha sık düşüyor!", "pa_rare": "Efsane Arabayı Al"}, "es": {"welcome": "¡Bienvenido a SON DURAK! Taxi, mensajería, compraventa de autos... Sé el dueño de la ciudad.", "daily": "Recompensa diaria", "saveWarn": "Aviso: guardado no disponible, esta sesión no se guardará.", "levelUp": "¡SUBISTE DE NIVEL! Nivel {1}", "onlyPolice": "Solo la policía puede arrestar.", "carTheft": "¡Robaste un auto! Te buscan.", "bankRobbed": "¡BANCO ROBADO!", "shiftEnd": "Turno terminado.", "policeNoJob": "La policía no puede tomar trabajos. Vuelve a civil.", "haveLoot": "¡Llevas botín! Lávalo primero en el Depósito del Puerto.", "taxiNeedCar": "Necesitas tu auto para el turno de taxi. (Llámalo en MIS AUTOS)", "jobStart": "¡Turno de {1} iniciado! Ve a la dirección marcada.", "job_taksi": "Taxista", "job_kurye": "Repartidor", "mk_customer": "DIRECCIÓN DEL CLIENTE", "mk_delivery": "DIRECCIÓN DE ENTREGA", "mk_depot": "DEPÓSITO DEL PUERTO - LAVAR BOTÍN", "r_job": "Ganancia de {1}", "r_arrest": "Recompensa por arresto", "r_loot": "Botín lavado", "r_sold": "{1} vendido", "r_prop": "Ingreso de propiedades", "r_salary": "Sueldo policial", "r_purchase": "Compra - ¡gracias!", "lootSeized": "Botín confiscado: {1}", "jailed": "¡ARRESTADO! {1} s en la cárcel, multa {2}", "arrestedBy": "¡{1} arrestó a {2}!", "caught": "¡{1} fue atrapado por la policía!", "notOwned": "No tienes este auto.", "wait": "Espera un momento...", "exitFirst": "Primero bájate del vehículo.", "noSpace": "No puedes sacar un auto aquí, ve a una calle abierta.", "carReady": "¡{1} está listo! Acércate y pulsa E.", "nowCivil": "Ahora eres civil.", "wantedNoPolice": "¡Un buscado no puede ser policía!", "nowPolice": "¡Eres POLICÍA! Acércate a jugadores con estrellas y mantén F. Sueldo: {1}/min", "policeNoRob": "¡La policía no puede robar el banco!", "alreadyLoot": "Ya llevas botín. ¡Ve al Depósito del Puerto!", "bankEmpty": "La bóveda está vacía. Se llena en {1} s.", "lootInfo": "Botín: {1}. ¡Llega al Depósito del Puerto sin que te atrapen!", "bankAlarm": "🚨 ¡ROBARON EL BANCO CENTRAL! ¡Policías, en marcha!", "noLoot": "No tienes botín para lavar.", "stillWanted": "¡Pero sigues buscado! Escapa de la policía.", "alreadyOwn": "Ya tienes este auto.", "notEnough": "No tienes suficiente dinero. Necesitas: {1}", "carBought": "¡{1} es tuyo! ({2})", "propBought": "¡{1} es tuyo! Gana {2} cada minuto.", "escaped": "¡Perdiste a la policía!", "released": "Estás libre. ¡Ten cuidado!", "wantedClear": "Ya no te buscan.", "needCarArrive": "¡Trae al cliente en auto!", "marketChanged": "📈 ¡El mercado de autos cambió! Compra barato, vende caro.", "vipActive": "¡Eres VIP! Ganancias x2 y Limusina VIP desbloqueada.", "diedLoot": "Moriste, el botín se perdió.", "team_Sivil": "Civil", "team_Polis": "Policía", "level": "Nivel {1}", "shift": "Turno: {1}", "loot": "Botín: {1}", "jail": "EN LA CÁRCEL: {1} s", "btn_garage": "🚗 MIS AUTOS", "btn_shop": "🛒 TIENDA", "btn_quit": "❌ DEJAR TRABAJO", "btn_squad": "👥 ESCUADRA", "btn_world": "🌍 MUNDO", "btn_quick": "💬 RÁPIDO", "btn_lang": "🌐 IDIOMA", "chan_general": "💭 Chat: Todos", "chan_team": "💭 Chat: Equipo", "chan_squad": "💭 Chat: Escuadra", "galeri_title": "CONCESIONARIO SON DURAK", "galeri_sub": "Los precios cambian cada 5 minutos. ¡Compra barato, vende caro!", "yours": "(TUYO)", "speed": "Velocidad {1}", "market": "Mercado {1}%", "sellFor": "Venta: {1}", "buyBtn": "COMPRAR {1}", "sellBtn": "VENDER {1}", "garage_title": "MIS AUTOS", "garage_sub": "Tu auto aparece frente a ti. Acércate y pulsa E.", "call": "LLAMAR", "remove_title": "Guardar auto", "remove_sub": "Quita tu auto del mapa", "remove": "QUITAR", "maxSpeed": "Velocidad máx. {1}", "emlak_title": "INMOBILIARIA", "emlak_sub": "Las propiedades pagan cada minuto mientras estás conectado.", "income": "Ingreso: {1} / min", "owned": "TUYO", "shop_title": "TIENDA", "shop_sub": "Las compras apoyan el desarrollo del juego.", "vip_name": "⭐ Membresía VIP", "vip_desc": "Ganancias x2 + Limusina VIP", "active": "ACTIVO", "buy": "COMPRAR", "soon": "PRONTO", "money_desc": "Se añade al instante", "help": "Conduce con flechas/WASD. SALTA para bajar del auto.", "kmh": "km/h", "prop_bufe": "Kiosco de Simit y Té", "prop_yikama": "Lavado de Autos", "prop_kafe": "Café del Bósforo", "prop_galeri": "Sucursal del Concesionario", "prop_plaza": "Oficina en Rascacielos", "squad_title": "ESCUADRA (máx. 4)", "squad_sub": "Invita jugadores, chatea en privado y vean a través de paredes.", "squad_member": "Miembro", "squad_leader": "Líder", "invite": "INVITAR", "leave": "SALIR", "leave_title": "Salir de la escuadra", "private_title": "Servidor privado de escuadra", "private_sub": "Lleva a toda tu escuadra a un servidor privado", "go": "IR", "inviteFrom": "¡{1} te invitó a su escuadra!", "accept": "ACEPTAR", "decline": "RECHAZAR", "inviteSent": "Invitación enviada a {1}.", "joinedSquad": "¡{1} se unió a la escuadra!", "leftSquad": "{1} dejó la escuadra.", "squadFull": "La escuadra está llena (4/4).", "inSquadAlready": "Este jugador ya está en una escuadra.", "notLeader": "Solo el líder puede hacer esto.", "teleporting": "Pasando al servidor privado...", "teleportFail": "Los servidores privados solo funcionan en el juego publicado.", "noPlayers": "Aún no hay otros jugadores en este servidor.", "squadDisbanded": "La escuadra se disolvió.", "world_title": "CHAT MUNDIAL", "world_sub": "Habla con jugadores de todos los servidores del mundo.", "send": "ENVIAR", "world_ph": "Escribe un mensaje...", "worldCooldown": "Espera unos segundos entre mensajes.", "chatRestricted": "El chat está desactivado en tu cuenta.", "quick_title": "MENSAJES RÁPIDOS", "quick_sub": "Cada uno los ve en su idioma.", "q_help": "¡Ayúdame!", "q_come": "¡Ven aquí!", "q_police": "¡Viene la policía!", "q_go": "¡Vamos!", "q_thanks": "¡Gracias!", "q_nice": "¡Bien hecho!", "q_race": "¿Una carrera?", "q_gg": "¡GG!", "lang_title": "IDIOMA", "lang_sub": "Elige tu idioma", "select": "ELEGIR", "pa_galeri": "Entrar al concesionario", "pa_taksi": "Iniciar turno de taxi", "pa_kurye": "Tomar trabajo de reparto", "pa_banka": "Robar la bóveda", "pa_polis": "Policía / Civil", "pa_depo": "Lavar botín", "pa_emlak": "Comprar propiedad", "pa_car": "Subir", "pa_arrest": "Arrestar", "btn_trade": "🔄 CAMBIO", "trade_title": "CAMBIO DE AUTOS", "trade_sub": "Elige un jugador para cambiar autos.", "trade_btn": "CAMBIAR", "trade_give": "¿Qué auto darás?", "trade_want": "¿Qué auto quieres?", "trade_none": "No hay autos intercambiables.", "trade_offer_title": "OFERTA DE CAMBIO", "trade_offer_sub": "{1} quiere tu {2} y ofrece {3}.", "trade_youget": "Recibes", "trade_yougive": "Das", "tradeSent": "Oferta enviada a {1}.", "tradeDone": "¡Cambio hecho! Diste {1} y recibiste {2}.", "tradeDeclined": "{1} rechazó el cambio.", "tradeFailed": "El cambio falló: un auto ya no está disponible.", "tradeBusy": "Ese jugador ya tiene una oferta pendiente.", "rareDrop": "⭐ ¡AUTO LEGENDARIO: {1}! Sigue el rayo de luz en el mapa, ¡el primero se lo lleva!", "rareClaimed": "⭐ ¡{1} consiguió el legendario {2}!", "rareGone": "El auto legendario desapareció... ¡atento al próximo!", "r_rareDup": "Ya tienes {1} — bono en efectivo", "r_offline": "Tus propiedades ganaron mientras no estabas", "weekendOn": "🎉 ¡FESTIVAL DE FIN DE SEMANA! Ganancias x2 y más autos legendarios.", "pa_rare": "Tomar auto legendario"}, "pt": {"welcome": "Bem-vindo ao SON DURAK! Táxi, entregas, compra e venda de carros... Seja o dono da cidade.", "daily": "Recompensa diária", "saveWarn": "Aviso: salvamento indisponível, esta sessão não será salva.", "levelUp": "SUBIU DE NÍVEL! Nível {1}", "onlyPolice": "Só a polícia pode prender.", "carTheft": "Você roubou um carro! Está sendo procurado.", "bankRobbed": "BANCO ROUBADO!", "shiftEnd": "Turno encerrado.", "policeNoJob": "Policial não pode pegar trabalhos. Volte a civil.", "haveLoot": "Você está com o roubo! Lave-o primeiro no Depósito do Porto.", "taxiNeedCar": "Você precisa do seu carro para o táxi. (Chame em MEUS CARROS)", "jobStart": "Turno de {1} iniciado! Vá ao endereço marcado.", "job_taksi": "Taxista", "job_kurye": "Entregador", "mk_customer": "ENDEREÇO DO CLIENTE", "mk_delivery": "ENDEREÇO DE ENTREGA", "mk_depot": "DEPÓSITO DO PORTO - LAVAR O ROUBO", "r_job": "Ganho de {1}", "r_arrest": "Recompensa por prisão", "r_loot": "Roubo lavado", "r_sold": "{1} vendido", "r_prop": "Renda de imóveis", "r_salary": "Salário policial", "r_purchase": "Compra - obrigado!", "lootSeized": "Roubo apreendido: {1}", "jailed": "PRESO! {1} s na cadeia, multa {2}", "arrestedBy": "{1} prendeu {2}!", "caught": "{1} foi pego pela polícia!", "notOwned": "Você não tem este carro.", "wait": "Espere um pouco...", "exitFirst": "Saia do veículo primeiro.", "noSpace": "Não dá para chamar um carro aqui, vá para uma rua aberta.", "carReady": "{1} está pronto! Chegue perto e aperte E.", "nowCivil": "Agora você é civil.", "wantedNoPolice": "Procurados não podem entrar na polícia!", "nowPolice": "Você é POLICIAL! Chegue perto de jogadores com estrelas e segure F. Salário: {1}/min", "policeNoRob": "Policial não pode roubar o banco!", "alreadyLoot": "Você já está com o roubo. Vá ao Depósito do Porto!", "bankEmpty": "O cofre está vazio. Enche em {1} s.", "lootInfo": "Roubo: {1}. Chegue ao Depósito do Porto sem ser pego!", "bankAlarm": "🚨 BANCO CENTRAL ROUBADO! Polícia, em ação!", "noLoot": "Você não tem roubo para lavar.", "stillWanted": "Mas você ainda é procurado! Fuja da polícia.", "alreadyOwn": "Você já tem este carro.", "notEnough": "Dinheiro insuficiente. Precisa: {1}", "carBought": "{1} é seu! ({2})", "propBought": "{1} é seu! Rende {2} por minuto.", "escaped": "Você despistou a polícia!", "released": "Você está livre. Cuidado!", "wantedClear": "Você não é mais procurado.", "needCarArrive": "Leve o cliente de carro!", "marketChanged": "📈 O mercado de carros mudou! Compre barato, venda caro.", "vipActive": "Você é VIP! Ganhos x2 e Limusine VIP liberada.", "diedLoot": "Você morreu, o roubo foi perdido.", "team_Sivil": "Civil", "team_Polis": "Polícia", "level": "Nível {1}", "shift": "Turno: {1}", "loot": "Roubo: {1}", "jail": "NA CADEIA: {1} s", "btn_garage": "🚗 MEUS CARROS", "btn_shop": "🛒 LOJA", "btn_quit": "❌ SAIR DO TRAMPO", "btn_squad": "👥 ESQUADRÃO", "btn_world": "🌍 MUNDO", "btn_quick": "💬 RÁPIDO", "btn_lang": "🌐 IDIOMA", "chan_general": "💭 Chat: Todos", "chan_team": "💭 Chat: Time", "chan_squad": "💭 Chat: Esquadrão", "galeri_title": "CONCESSIONÁRIA SON DURAK", "galeri_sub": "Os preços mudam a cada 5 minutos. Compre barato, venda caro!", "yours": "(SEU)", "speed": "Velocidade {1}", "market": "Mercado {1}%", "sellFor": "Venda: {1}", "buyBtn": "COMPRAR {1}", "sellBtn": "VENDER {1}", "garage_title": "MEUS CARROS", "garage_sub": "Seu carro aparece na sua frente. Chegue perto e aperte E.", "call": "CHAMAR", "remove_title": "Guardar carro", "remove_sub": "Remove seu carro do mapa", "remove": "REMOVER", "maxSpeed": "Velocidade máx. {1}", "emlak_title": "IMOBILIÁRIA", "emlak_sub": "Imóveis rendem a cada minuto enquanto você está online.", "income": "Renda: {1} / min", "owned": "SEU", "shop_title": "LOJA", "shop_sub": "As compras apoiam o desenvolvimento do jogo.", "vip_name": "⭐ Assinatura VIP", "vip_desc": "Ganhos x2 + Limusine VIP", "active": "ATIVO", "buy": "COMPRAR", "soon": "EM BREVE", "money_desc": "Adicionado na hora", "help": "Dirija com setas/WASD. PULE para sair do carro.", "kmh": "km/h", "prop_bufe": "Quiosque de Simit e Chá", "prop_yikama": "Lava-Rápido", "prop_kafe": "Café do Bósforo", "prop_galeri": "Filial da Concessionária", "prop_plaza": "Escritório no Arranha-céu", "squad_title": "ESQUADRÃO (máx. 4)", "squad_sub": "Convide jogadores, converse no privado e vejam-se através das paredes.", "squad_member": "Membro", "squad_leader": "Líder", "invite": "CONVIDAR", "leave": "SAIR", "leave_title": "Sair do esquadrão", "private_title": "Servidor privado do esquadrão", "private_sub": "Leve todo o esquadrão para um servidor privado", "go": "IR", "inviteFrom": "{1} convidou você para o esquadrão!", "accept": "ACEITAR", "decline": "RECUSAR", "inviteSent": "Convite enviado para {1}.", "joinedSquad": "{1} entrou no esquadrão!", "leftSquad": "{1} saiu do esquadrão.", "squadFull": "Esquadrão cheio (4/4).", "inSquadAlready": "Este jogador já está em um esquadrão.", "notLeader": "Só o líder pode fazer isso.", "teleporting": "Indo para o servidor privado...", "teleportFail": "Servidores privados só funcionam no jogo publicado.", "noPlayers": "Ainda não há outros jogadores neste servidor.", "squadDisbanded": "O esquadrão foi desfeito.", "world_title": "CHAT MUNDIAL", "world_sub": "Converse com jogadores de todos os servidores do mundo.", "send": "ENVIAR", "world_ph": "Digite uma mensagem...", "worldCooldown": "Espere alguns segundos entre mensagens.", "chatRestricted": "O chat está desativado na sua conta.", "quick_title": "MENSAGENS RÁPIDAS", "quick_sub": "Cada um vê no próprio idioma.", "q_help": "Me ajuda!", "q_come": "Vem aqui!", "q_police": "A polícia está vindo!", "q_go": "Bora!", "q_thanks": "Valeu!", "q_nice": "Mandou bem!", "q_race": "Bora apostar corrida?", "q_gg": "GG!", "lang_title": "IDIOMA", "lang_sub": "Escolha seu idioma", "select": "ESCOLHER", "pa_galeri": "Entrar na concessionária", "pa_taksi": "Começar turno de táxi", "pa_kurye": "Pegar entrega", "pa_banka": "Roubar o cofre", "pa_polis": "Polícia / Civil", "pa_depo": "Lavar o roubo", "pa_emlak": "Comprar imóvel", "pa_car": "Entrar", "pa_arrest": "Prender", "btn_trade": "🔄 TROCA", "trade_title": "TROCA DE CARROS", "trade_sub": "Escolha um jogador para trocar carros.", "trade_btn": "TROCAR", "trade_give": "Qual carro você vai dar?", "trade_want": "Qual carro você quer?", "trade_none": "Nenhum carro trocável.", "trade_offer_title": "OFERTA DE TROCA", "trade_offer_sub": "{1} quer seu {2} e oferece {3}.", "trade_youget": "Você recebe", "trade_yougive": "Você dá", "tradeSent": "Oferta enviada para {1}.", "tradeDone": "Troca feita! Você deu {1} e recebeu {2}.", "tradeDeclined": "{1} recusou a troca.", "tradeFailed": "A troca falhou: um carro não está mais disponível.", "tradeBusy": "Esse jogador já tem uma oferta pendente.", "rareDrop": "⭐ CARRO LENDÁRIO: {1}! Siga o feixe de luz no mapa, o primeiro leva!", "rareClaimed": "⭐ {1} pegou o lendário {2}!", "rareGone": "O carro lendário sumiu... fique de olho no próximo!", "r_rareDup": "Você já tem {1} — bônus em dinheiro", "r_offline": "Seus imóveis renderam enquanto você estava fora", "weekendOn": "🎉 FESTIVAL DE FIM DE SEMANA! Ganhos x2 e mais carros lendários!", "pa_rare": "Pegar carro lendário"}, "de": {"welcome": "Willkommen bei SON DURAK! Taxi, Kurier, Autohandel... Werde Herr der Stadt.", "daily": "Tägliche Belohnung", "saveWarn": "Achtung: Speichern nicht verfügbar, diese Sitzung wird nicht gespeichert.", "levelUp": "LEVEL AUFGESTIEGEN! Level {1}", "onlyPolice": "Nur die Polizei kann verhaften.", "carTheft": "Du hast ein Auto gestohlen! Du wirst gesucht.", "bankRobbed": "BANK AUSGERAUBT!", "shiftEnd": "Schicht beendet.", "policeNoJob": "Polizisten können keine Jobs machen. Werde erst Zivilist.", "haveLoot": "Du trägst Beute! Wasche sie zuerst im Hafendepot.", "taxiNeedCar": "Für die Taxischicht brauchst du dein Auto. (Unter MEINE AUTOS rufen)", "jobStart": "{1}-Schicht gestartet! Fahr zur markierten Adresse.", "job_taksi": "Taxifahrer", "job_kurye": "Kurier", "mk_customer": "KUNDENADRESSE", "mk_delivery": "LIEFERADRESSE", "mk_depot": "HAFENDEPOT - BEUTE WASCHEN", "r_job": "{1}-Verdienst", "r_arrest": "Belohnung für Verhaftung", "r_loot": "Beute gewaschen", "r_sold": "{1} verkauft", "r_prop": "Immobilieneinnahmen", "r_salary": "Polizeigehalt", "r_purchase": "Kauf - danke!", "lootSeized": "Beute beschlagnahmt: {1}", "jailed": "VERHAFTET! {1} s Gefängnis, Strafe {2}", "arrestedBy": "{1} hat {2} verhaftet!", "caught": "{1} wurde von der Polizei geschnappt!", "notOwned": "Dieses Auto gehört dir nicht.", "wait": "Einen Moment...", "exitFirst": "Steig zuerst aus dem Fahrzeug.", "noSpace": "Hier kann kein Auto erscheinen, geh auf eine freie Straße.", "carReady": "{1} ist bereit! Geh hin und drück E.", "nowCivil": "Du bist jetzt Zivilist.", "wantedNoPolice": "Gesuchte können nicht zur Polizei!", "nowPolice": "Du bist POLIZIST! Geh zu Spielern mit Sternen und halte F. Gehalt: {1}/Min", "policeNoRob": "Polizisten können die Bank nicht ausrauben!", "alreadyLoot": "Du trägst schon Beute. Ab zum Hafendepot!", "bankEmpty": "Der Tresor ist leer. Füllt sich in {1} s.", "lootInfo": "Beute: {1}. Erreiche das Hafendepot, ohne geschnappt zu werden!", "bankAlarm": "🚨 ZENTRALBANK AUSGERAUBT! Polizei, los!", "noLoot": "Du hast keine Beute zum Waschen.", "stillWanted": "Aber du wirst noch gesucht! Flieh vor der Polizei.", "alreadyOwn": "Dieses Auto gehört dir schon.", "notEnough": "Nicht genug Geld. Benötigt: {1}", "carBought": "{1} gehört dir! ({2})", "propBought": "{1} gehört dir! Bringt {2} pro Minute.", "escaped": "Du hast die Polizei abgehängt!", "released": "Du bist frei. Pass auf!", "wantedClear": "Du wirst nicht mehr gesucht.", "needCarArrive": "Bring den Kunden mit dem Auto!", "marketChanged": "📈 Der Automarkt hat sich geändert! Billig kaufen, teuer verkaufen.", "vipActive": "Du bist VIP! Verdienst x2 und VIP-Limousine freigeschaltet.", "diedLoot": "Du bist gestorben, die Beute ist weg.", "team_Sivil": "Zivilist", "team_Polis": "Polizei", "level": "Level {1}", "shift": "Schicht: {1}", "loot": "Beute: {1}", "jail": "IM GEFÄNGNIS: {1} s", "btn_garage": "🚗 MEINE AUTOS", "btn_shop": "🛒 SHOP", "btn_quit": "❌ JOB BEENDEN", "btn_squad": "👥 SQUAD", "btn_world": "🌍 WELT", "btn_quick": "💬 SCHNELL", "btn_lang": "🌐 SPRACHE", "chan_general": "💭 Chat: Alle", "chan_team": "💭 Chat: Team", "chan_squad": "💭 Chat: Squad", "galeri_title": "AUTOHAUS SON DURAK", "galeri_sub": "Preise ändern sich alle 5 Minuten. Billig kaufen, teuer verkaufen!", "yours": "(DEINS)", "speed": "Tempo {1}", "market": "Markt {1}%", "sellFor": "Verkauf: {1}", "buyBtn": "KAUFEN {1}", "sellBtn": "VERKAUFEN {1}", "garage_title": "MEINE AUTOS", "garage_sub": "Dein Auto erscheint vor dir. Geh hin und drück E.", "call": "RUFEN", "remove_title": "Auto parken", "remove_sub": "Entfernt dein gerufenes Auto", "remove": "ENTFERNEN", "maxSpeed": "Höchsttempo {1}", "emlak_title": "IMMOBILIEN", "emlak_sub": "Immobilien bringen jede Minute Geld, solange du online bist.", "income": "Einnahmen: {1} / Min", "owned": "GEHÖRT DIR", "shop_title": "SHOP", "shop_sub": "Käufe unterstützen die Entwicklung des Spiels.", "vip_name": "⭐ VIP-Mitgliedschaft", "vip_desc": "Verdienst x2 + VIP-Limousine", "active": "AKTIV", "buy": "KAUFEN", "soon": "BALD", "money_desc": "Sofort gutgeschrieben", "help": "Fahre mit Pfeiltasten/WASD. SPRINGEN zum Aussteigen.", "kmh": "km/h", "prop_bufe": "Simit- & Teekiosk", "prop_yikama": "Autowäsche", "prop_kafe": "Bosporus-Café", "prop_galeri": "Autohaus-Filiale", "prop_plaza": "Wolkenkratzer-Büro", "squad_title": "SQUAD (max. 4)", "squad_sub": "Lade Spieler ein, chatte privat, seht euch durch Wände.", "squad_member": "Mitglied", "squad_leader": "Anführer", "invite": "EINLADEN", "leave": "VERLASSEN", "leave_title": "Squad verlassen", "private_title": "Privater Squad-Server", "private_sub": "Bring deinen ganzen Squad auf einen privaten Server", "go": "LOS", "inviteFrom": "{1} hat dich in seinen Squad eingeladen!", "accept": "ANNEHMEN", "decline": "ABLEHNEN", "inviteSent": "Einladung an {1} gesendet.", "joinedSquad": "{1} ist dem Squad beigetreten!", "leftSquad": "{1} hat den Squad verlassen.", "squadFull": "Squad ist voll (4/4).", "inSquadAlready": "Dieser Spieler ist schon in einem Squad.", "notLeader": "Nur der Anführer kann das.", "teleporting": "Wechsel zum privaten Server...", "teleportFail": "Private Server funktionieren nur im veröffentlichten Spiel.", "noPlayers": "Noch keine anderen Spieler auf diesem Server.", "squadDisbanded": "Squad aufgelöst.", "world_title": "WELT-CHAT", "world_sub": "Sprich mit Spielern auf allen Servern weltweit.", "send": "SENDEN", "world_ph": "Nachricht eingeben...", "worldCooldown": "Warte ein paar Sekunden zwischen Nachrichten.", "chatRestricted": "Chat ist für dein Konto deaktiviert.", "quick_title": "SCHNELLNACHRICHTEN", "quick_sub": "Jeder sieht sie in seiner Sprache.", "q_help": "Hilf mir!", "q_come": "Komm her!", "q_police": "Die Polizei kommt!", "q_go": "Los geht's!", "q_thanks": "Danke!", "q_nice": "Stark!", "q_race": "Rennen?", "q_gg": "GG!", "lang_title": "SPRACHE", "lang_sub": "Wähle deine Sprache", "select": "WÄHLEN", "pa_galeri": "Autohaus betreten", "pa_taksi": "Taxischicht starten", "pa_kurye": "Kurierjob annehmen", "pa_banka": "Tresor ausrauben", "pa_polis": "Polizei / Zivil", "pa_depo": "Beute waschen", "pa_emlak": "Immobilie kaufen", "pa_car": "Einsteigen", "pa_arrest": "Verhaften", "btn_trade": "🔄 TAUSCH", "trade_title": "AUTOTAUSCH", "trade_sub": "Wähle einen Spieler zum Tauschen.", "trade_btn": "TAUSCHEN", "trade_give": "Welches Auto gibst du?", "trade_want": "Welches Auto willst du?", "trade_none": "Keine tauschbaren Autos.", "trade_offer_title": "TAUSCHANGEBOT", "trade_offer_sub": "{1} will dein {2} und bietet {3}.", "trade_youget": "Du bekommst", "trade_yougive": "Du gibst", "tradeSent": "Angebot an {1} gesendet.", "tradeDone": "Tausch erledigt! Du gabst {1} und bekamst {2}.", "tradeDeclined": "{1} hat abgelehnt.", "tradeFailed": "Tausch fehlgeschlagen: ein Auto ist nicht mehr verfügbar.", "tradeBusy": "Dieser Spieler hat schon ein offenes Angebot.", "rareDrop": "⭐ LEGENDÄRES AUTO: {1}! Folge dem Lichtstrahl – wer zuerst kommt, bekommt es!", "rareClaimed": "⭐ {1} hat das legendäre {2} geschnappt!", "rareGone": "Das legendäre Auto ist verschwunden...", "r_rareDup": "Du hast {1} schon — Geldbonus", "r_offline": "Deine Immobilien haben verdient, während du weg warst", "weekendOn": "🎉 WOCHENEND-FESTIVAL! Verdienst x2 und öfter legendäre Autos!", "pa_rare": "Legendäres Auto holen"}, "fr": {"welcome": "Bienvenue dans SON DURAK ! Taxi, livraison, vente de voitures... Deviens le maître de la ville.", "daily": "Récompense quotidienne", "saveWarn": "Attention : sauvegarde indisponible, cette session ne sera pas sauvegardée.", "levelUp": "NIVEAU SUPÉRIEUR ! Niveau {1}", "onlyPolice": "Seule la police peut arrêter.", "carTheft": "Tu as volé une voiture ! Tu es recherché.", "bankRobbed": "BANQUE BRAQUÉE !", "shiftEnd": "Service terminé.", "policeNoJob": "La police ne peut pas faire de jobs. Redeviens civil.", "haveLoot": "Tu portes un butin ! Blanchis-le d'abord au Dépôt du Port.", "taxiNeedCar": "Il te faut ta voiture pour le taxi. (Appelle-la dans MES VOITURES)", "jobStart": "Service de {1} commencé ! Va à l'adresse indiquée.", "job_taksi": "Chauffeur de taxi", "job_kurye": "Livreur", "mk_customer": "ADRESSE DU CLIENT", "mk_delivery": "ADRESSE DE LIVRAISON", "mk_depot": "DÉPÔT DU PORT - BLANCHIR LE BUTIN", "r_job": "Gain de {1}", "r_arrest": "Prime d'arrestation", "r_loot": "Butin blanchi", "r_sold": "{1} vendue", "r_prop": "Revenus immobiliers", "r_salary": "Salaire de policier", "r_purchase": "Achat - merci !", "lootSeized": "Butin saisi : {1}", "jailed": "ARRÊTÉ ! {1} s de prison, amende {2}", "arrestedBy": "{1} a arrêté {2} !", "caught": "{1} s'est fait attraper par la police !", "notOwned": "Cette voiture ne t'appartient pas.", "wait": "Patiente un instant...", "exitFirst": "Descends d'abord du véhicule.", "noSpace": "Impossible de faire apparaître une voiture ici, va sur une route dégagée.", "carReady": "{1} est prête ! Approche-toi et appuie sur E.", "nowCivil": "Tu es maintenant civil.", "wantedNoPolice": "Un recherché ne peut pas entrer dans la police !", "nowPolice": "Tu es POLICIER ! Approche les joueurs étoilés et maintiens F. Salaire : {1}/min", "policeNoRob": "La police ne peut pas braquer la banque !", "alreadyLoot": "Tu portes déjà un butin. Va au Dépôt du Port !", "bankEmpty": "Le coffre est vide. Rempli dans {1} s.", "lootInfo": "Butin : {1}. Atteins le Dépôt du Port sans te faire prendre !", "bankAlarm": "🚨 BANQUE CENTRALE BRAQUÉE ! Police, en route !", "noLoot": "Tu n'as aucun butin à blanchir.", "stillWanted": "Mais tu es encore recherché ! Échappe à la police.", "alreadyOwn": "Cette voiture est déjà à toi.", "notEnough": "Pas assez d'argent. Il faut : {1}", "carBought": "{1} est à toi ! ({2})", "propBought": "{1} est à toi ! Rapporte {2} par minute.", "escaped": "Tu as semé la police !", "released": "Tu es libre. Fais attention !", "wantedClear": "Tu n'es plus recherché.", "needCarArrive": "Amène le client en voiture !", "marketChanged": "📈 Le marché auto a changé ! Achète bas, vends haut.", "vipActive": "Tu es VIP ! Gains x2 et Limousine VIP débloquée.", "diedLoot": "Tu es mort, le butin est perdu.", "team_Sivil": "Civil", "team_Polis": "Police", "level": "Niveau {1}", "shift": "Service : {1}", "loot": "Butin : {1}", "jail": "EN PRISON : {1} s", "btn_garage": "🚗 MES VOITURES", "btn_shop": "🛒 BOUTIQUE", "btn_quit": "❌ QUITTER LE JOB", "btn_squad": "👥 ESCOUADE", "btn_world": "🌍 MONDE", "btn_quick": "💬 RAPIDE", "btn_lang": "🌐 LANGUE", "chan_general": "💭 Chat : Tous", "chan_team": "💭 Chat : Équipe", "chan_squad": "💭 Chat : Escouade", "galeri_title": "CONCESSION SON DURAK", "galeri_sub": "Les prix changent toutes les 5 minutes. Achète bas, vends haut !", "yours": "(À TOI)", "speed": "Vitesse {1}", "market": "Marché {1}%", "sellFor": "Vente : {1}", "buyBtn": "ACHETER {1}", "sellBtn": "VENDRE {1}", "garage_title": "MES VOITURES", "garage_sub": "Ta voiture apparaît devant toi. Approche-toi et appuie sur E.", "call": "APPELER", "remove_title": "Ranger la voiture", "remove_sub": "Retire ta voiture de la carte", "remove": "RANGER", "maxSpeed": "Vitesse max {1}", "emlak_title": "AGENCE IMMOBILIÈRE", "emlak_sub": "Les biens rapportent chaque minute quand tu es en ligne.", "income": "Revenu : {1} / min", "owned": "À TOI", "shop_title": "BOUTIQUE", "shop_sub": "Les achats soutiennent le développement du jeu.", "vip_name": "⭐ Abonnement VIP", "vip_desc": "Gains x2 + Limousine VIP", "active": "ACTIF", "buy": "ACHETER", "soon": "BIENTÔT", "money_desc": "Ajouté instantanément", "help": "Conduis avec flèches/ZQSD. SAUTE pour descendre.", "kmh": "km/h", "prop_bufe": "Kiosque Simit & Thé", "prop_yikama": "Station de lavage", "prop_kafe": "Café du Bosphore", "prop_galeri": "Succursale de concession", "prop_plaza": "Bureau en gratte-ciel", "squad_title": "ESCOUADE (max 4)", "squad_sub": "Invite des joueurs, discute en privé, voyez-vous à travers les murs.", "squad_member": "Membre", "squad_leader": "Chef", "invite": "INVITER", "leave": "QUITTER", "leave_title": "Quitter l'escouade", "private_title": "Serveur privé d'escouade", "private_sub": "Emmène toute ton escouade sur un serveur privé", "go": "Y ALLER", "inviteFrom": "{1} t'invite dans son escouade !", "accept": "ACCEPTER", "decline": "REFUSER", "inviteSent": "Invitation envoyée à {1}.", "joinedSquad": "{1} a rejoint l'escouade !", "leftSquad": "{1} a quitté l'escouade.", "squadFull": "Escouade complète (4/4).", "inSquadAlready": "Ce joueur est déjà dans une escouade.", "notLeader": "Seul le chef peut faire ça.", "teleporting": "Passage au serveur privé...", "teleportFail": "Les serveurs privés ne marchent que dans le jeu publié.", "noPlayers": "Aucun autre joueur sur ce serveur pour l'instant.", "squadDisbanded": "Escouade dissoute.", "world_title": "CHAT MONDIAL", "world_sub": "Parle avec les joueurs de tous les serveurs du monde.", "send": "ENVOYER", "world_ph": "Écris un message...", "worldCooldown": "Attends quelques secondes entre les messages.", "chatRestricted": "Le chat est désactivé sur ton compte.", "quick_title": "MESSAGES RAPIDES", "quick_sub": "Chacun les voit dans sa langue.", "q_help": "Aide-moi !", "q_come": "Viens ici !", "q_police": "La police arrive !", "q_go": "On y va !", "q_thanks": "Merci !", "q_nice": "Bien joué !", "q_race": "Une course ?", "q_gg": "GG !", "lang_title": "LANGUE", "lang_sub": "Choisis ta langue", "select": "CHOISIR", "pa_galeri": "Entrer dans la concession", "pa_taksi": "Commencer le taxi", "pa_kurye": "Prendre une livraison", "pa_banka": "Braquer le coffre", "pa_polis": "Police / Civil", "pa_depo": "Blanchir le butin", "pa_emlak": "Acheter un bien", "pa_car": "Monter", "pa_arrest": "Arrêter", "btn_trade": "🔄 ÉCHANGE", "trade_title": "ÉCHANGE DE VOITURES", "trade_sub": "Choisis un joueur pour échanger.", "trade_btn": "ÉCHANGER", "trade_give": "Quelle voiture donnes-tu ?", "trade_want": "Quelle voiture veux-tu ?", "trade_none": "Aucune voiture échangeable.", "trade_offer_title": "OFFRE D'ÉCHANGE", "trade_offer_sub": "{1} veut ta {2} et propose {3}.", "trade_youget": "Tu reçois", "trade_yougive": "Tu donnes", "tradeSent": "Offre envoyée à {1}.", "tradeDone": "Échange fait ! Tu as donné {1} et reçu {2}.", "tradeDeclined": "{1} a refusé l'échange.", "tradeFailed": "Échec : une voiture n'est plus disponible.", "tradeBusy": "Ce joueur a déjà une offre en attente.", "rareDrop": "⭐ VOITURE LÉGENDAIRE : {1} ! Suis le rayon de lumière, le premier la prend !", "rareClaimed": "⭐ {1} a pris la légendaire {2} !", "rareGone": "La voiture légendaire a disparu...", "r_rareDup": "Tu as déjà {1} — bonus en argent", "r_offline": "Tes propriétés ont rapporté pendant ton absence", "weekendOn": "🎉 FESTIVAL DU WEEK-END ! Gains x2 et plus de voitures légendaires !", "pa_rare": "Prendre la voiture légendaire"}, "id": {"welcome": "Selamat datang di SON DURAK! Taksi, kurir, jual beli mobil... Kuasai kota ini.", "daily": "Hadiah login harian", "saveWarn": "Peringatan: sistem simpan tidak tersedia, sesi ini tidak akan disimpan.", "levelUp": "NAIK LEVEL! Level {1}", "onlyPolice": "Hanya polisi yang bisa menangkap.", "carTheft": "Kamu mencuri mobil! Kamu jadi buronan.", "bankRobbed": "BANK DIRAMPOK!", "shiftEnd": "Shift selesai.", "policeNoJob": "Polisi tidak bisa ambil pekerjaan. Jadi warga sipil dulu.", "haveLoot": "Kamu membawa jarahan! Cuci dulu di Gudang Pelabuhan.", "taxiNeedCar": "Kamu butuh mobil untuk shift taksi. (Panggil di MOBILKU)", "jobStart": "Shift {1} dimulai! Pergi ke alamat yang ditandai.", "job_taksi": "Sopir Taksi", "job_kurye": "Kurir", "mk_customer": "ALAMAT PELANGGAN", "mk_delivery": "ALAMAT PENGIRIMAN", "mk_depot": "GUDANG PELABUHAN - CUCI JARAHAN", "r_job": "Penghasilan {1}", "r_arrest": "Hadiah penangkapan", "r_loot": "Jarahan dicuci", "r_sold": "{1} terjual", "r_prop": "Pendapatan properti", "r_salary": "Gaji polisi", "r_purchase": "Pembelian - terima kasih!", "lootSeized": "Jarahan disita: {1}", "jailed": "DITANGKAP! {1} dtk di penjara, denda {2}", "arrestedBy": "{1} menangkap {2}!", "caught": "{1} tertangkap polisi!", "notOwned": "Kamu tidak punya mobil ini.", "wait": "Tunggu sebentar...", "exitFirst": "Keluar dari kendaraan dulu.", "noSpace": "Tidak bisa memunculkan mobil di sini, pindah ke jalan terbuka.", "carReady": "{1} siap! Dekati dan tekan E.", "nowCivil": "Kamu sekarang warga sipil.", "wantedNoPolice": "Buronan tidak bisa jadi polisi!", "nowPolice": "Kamu POLISI! Dekati pemain berbintang dan tahan F. Gaji: {1}/mnt", "policeNoRob": "Polisi tidak bisa merampok bank!", "alreadyLoot": "Kamu sudah membawa jarahan. Pergi ke Gudang Pelabuhan!", "bankEmpty": "Brankas kosong. Terisi lagi dalam {1} dtk.", "lootInfo": "Jarahan: {1}. Capai Gudang Pelabuhan tanpa tertangkap!", "bankAlarm": "🚨 BANK SENTRAL DIRAMPOK! Polisi, bergerak!", "noLoot": "Kamu tidak punya jarahan untuk dicuci.", "stillWanted": "Tapi kamu masih buronan! Kabur dari polisi.", "alreadyOwn": "Kamu sudah punya mobil ini.", "notEnough": "Uang tidak cukup. Butuh: {1}", "carBought": "{1} milikmu! ({2})", "propBought": "{1} milikmu! Menghasilkan {2} tiap menit.", "escaped": "Kamu lolos dari polisi!", "released": "Kamu bebas. Hati-hati!", "wantedClear": "Kamu bukan buronan lagi.", "needCarArrive": "Antar pelanggan dengan mobil!", "marketChanged": "📈 Pasar mobil berubah! Beli murah, jual mahal.", "vipActive": "Kamu VIP! Penghasilan x2 dan Limosin VIP terbuka.", "diedLoot": "Kamu mati, jarahan hilang.", "team_Sivil": "Sipil", "team_Polis": "Polisi", "level": "Level {1}", "shift": "Shift: {1}", "loot": "Jarahan: {1}", "jail": "DI PENJARA: {1} dtk", "btn_garage": "🚗 MOBILKU", "btn_shop": "🛒 TOKO", "btn_quit": "❌ BERHENTI KERJA", "btn_squad": "👥 SKUAD", "btn_world": "🌍 DUNIA", "btn_quick": "💬 CEPAT", "btn_lang": "🌐 BAHASA", "chan_general": "💭 Obrolan: Semua", "chan_team": "💭 Obrolan: Tim", "chan_squad": "💭 Obrolan: Skuad", "galeri_title": "DEALER SON DURAK", "galeri_sub": "Harga berubah tiap 5 menit. Beli murah, jual mahal!", "yours": "(MILIKMU)", "speed": "Kecepatan {1}", "market": "Pasar {1}%", "sellFor": "Jual: {1}", "buyBtn": "BELI {1}", "sellBtn": "JUAL {1}", "garage_title": "MOBILKU", "garage_sub": "Mobilmu muncul di depanmu. Dekati dan tekan E.", "call": "PANGGIL", "remove_title": "Simpan mobil", "remove_sub": "Menghapus mobil yang kamu panggil", "remove": "SIMPAN", "maxSpeed": "Kecepatan maks {1}", "emlak_title": "AGEN PROPERTI", "emlak_sub": "Properti menghasilkan tiap menit selama kamu online.", "income": "Pendapatan: {1} / mnt", "owned": "MILIKMU", "shop_title": "TOKO", "shop_sub": "Pembelian mendukung pengembangan game.", "vip_name": "⭐ Keanggotaan VIP", "vip_desc": "Penghasilan x2 + Limosin VIP", "active": "AKTIF", "buy": "BELI", "soon": "SEGERA", "money_desc": "Langsung masuk ke akunmu", "help": "Kemudi dengan panah/WASD. LOMPAT untuk keluar mobil.", "kmh": "km/j", "prop_bufe": "Kios Simit & Teh", "prop_yikama": "Cuci Mobil", "prop_kafe": "Kafe Bosphorus", "prop_galeri": "Cabang Dealer", "prop_plaza": "Kantor Pencakar Langit", "squad_title": "SKUAD (maks 4)", "squad_sub": "Undang pemain, ngobrol privat, saling terlihat menembus dinding.", "squad_member": "Anggota", "squad_leader": "Ketua", "invite": "UNDANG", "leave": "KELUAR", "leave_title": "Keluar dari skuad", "private_title": "Server privat skuad", "private_sub": "Bawa seluruh skuad ke server privat", "go": "PERGI", "inviteFrom": "{1} mengundangmu ke skuadnya!", "accept": "TERIMA", "decline": "TOLAK", "inviteSent": "Undangan dikirim ke {1}.", "joinedSquad": "{1} bergabung ke skuad!", "leftSquad": "{1} keluar dari skuad.", "squadFull": "Skuad penuh (4/4).", "inSquadAlready": "Pemain ini sudah ada di skuad.", "notLeader": "Hanya ketua skuad yang bisa melakukannya.", "teleporting": "Pindah ke server privat...", "teleportFail": "Server privat hanya berfungsi di game yang sudah dipublikasikan.", "noPlayers": "Belum ada pemain lain di server ini.", "squadDisbanded": "Skuad dibubarkan.", "world_title": "OBROLAN DUNIA", "world_sub": "Ngobrol dengan pemain di semua server di seluruh dunia.", "send": "KIRIM", "world_ph": "Ketik pesan...", "worldCooldown": "Tunggu beberapa detik antar pesan.", "chatRestricted": "Obrolan dinonaktifkan untuk akunmu.", "quick_title": "PESAN CEPAT", "quick_sub": "Semua orang melihatnya dalam bahasa masing-masing.", "q_help": "Tolong aku!", "q_come": "Ke sini!", "q_police": "Polisi datang!", "q_go": "Ayo jalan!", "q_thanks": "Makasih!", "q_nice": "Mantap!", "q_race": "Balapan yuk?", "q_gg": "GG!", "lang_title": "BAHASA", "lang_sub": "Pilih bahasamu", "select": "PILIH", "pa_galeri": "Masuk dealer", "pa_taksi": "Mulai shift taksi", "pa_kurye": "Ambil kerja kurir", "pa_banka": "Rampok brankas", "pa_polis": "Polisi / Sipil", "pa_depo": "Cuci jarahan", "pa_emlak": "Beli properti", "pa_car": "Naik", "pa_arrest": "Tangkap", "btn_trade": "🔄 TUKAR", "trade_title": "TUKAR MOBIL", "trade_sub": "Pilih pemain untuk tukar mobil.", "trade_btn": "TUKAR", "trade_give": "Mobil mana yang kamu berikan?", "trade_want": "Mobil mana yang kamu mau?", "trade_none": "Tidak ada mobil yang bisa ditukar.", "trade_offer_title": "TAWARAN TUKAR", "trade_offer_sub": "{1} mau {2} milikmu dan menawarkan {3}.", "trade_youget": "Kamu dapat", "trade_yougive": "Kamu beri", "tradeSent": "Tawaran dikirim ke {1}.", "tradeDone": "Tukar berhasil! Kamu memberi {1} dan dapat {2}.", "tradeDeclined": "{1} menolak tukar.", "tradeFailed": "Tukar gagal: mobil sudah tidak tersedia.", "tradeBusy": "Pemain itu sudah punya tawaran tertunda.", "rareDrop": "⭐ MOBIL LEGENDARIS: {1}! Ikuti sinar cahaya di peta, yang pertama dapat!", "rareClaimed": "⭐ {1} mendapatkan {2} legendaris!", "rareGone": "Mobil legendaris menghilang...", "r_rareDup": "Kamu sudah punya {1} — bonus uang", "r_offline": "Propertimu menghasilkan saat kamu pergi", "weekendOn": "🎉 FESTIVAL AKHIR PEKAN! Penghasilan x2 dan mobil legendaris lebih sering!", "pa_rare": "Ambil mobil legendaris"}, "it": {"welcome": "Benvenuto in SON DURAK! Taxi, corriere, compravendita di auto... Diventa il padrone della città.", "daily": "Premio giornaliero", "saveWarn": "Attenzione: salvataggio non disponibile, questa sessione non verrà salvata.", "levelUp": "LIVELLO SUPERIORE! Livello {1}", "onlyPolice": "Solo la polizia può arrestare.", "carTheft": "Hai rubato un'auto! Sei ricercato.", "bankRobbed": "BANCA RAPINATA!", "shiftEnd": "Turno finito.", "policeNoJob": "La polizia non può fare lavori. Torna civile.", "haveLoot": "Hai un bottino! Riciclalo prima al Deposito del Porto.", "taxiNeedCar": "Ti serve la tua auto per il taxi. (Chiamala da LE MIE AUTO)", "jobStart": "Turno da {1} iniziato! Vai all'indirizzo segnato.", "job_taksi": "Tassista", "job_kurye": "Corriere", "mk_customer": "INDIRIZZO DEL CLIENTE", "mk_delivery": "INDIRIZZO DI CONSEGNA", "mk_depot": "DEPOSITO DEL PORTO - RICICLA IL BOTTINO", "r_job": "Guadagno da {1}", "r_arrest": "Premio per l'arresto", "r_loot": "Bottino riciclato", "r_sold": "{1} venduta", "r_prop": "Rendita immobiliare", "r_salary": "Stipendio da poliziotto", "r_purchase": "Acquisto - grazie!", "lootSeized": "Bottino sequestrato: {1}", "jailed": "ARRESTATO! {1} s in prigione, multa {2}", "arrestedBy": "{1} ha arrestato {2}!", "caught": "{1} è stato preso dalla polizia!", "notOwned": "Quest'auto non è tua.", "wait": "Aspetta un attimo...", "exitFirst": "Prima scendi dal veicolo.", "noSpace": "Qui non puoi chiamare un'auto, spostati su una strada libera.", "carReady": "{1} è pronta! Avvicinati e premi E.", "nowCivil": "Ora sei un civile.", "wantedNoPolice": "Un ricercato non può entrare in polizia!", "nowPolice": "Sei POLIZIOTTO! Avvicinati ai giocatori con stelle e tieni premuto F. Stipendio: {1}/min", "policeNoRob": "La polizia non può rapinare la banca!", "alreadyLoot": "Hai già un bottino. Vai al Deposito del Porto!", "bankEmpty": "Il caveau è vuoto. Si riempie tra {1} s.", "lootInfo": "Bottino: {1}. Raggiungi il Deposito del Porto senza farti prendere!", "bankAlarm": "🚨 BANCA CENTRALE RAPINATA! Polizia, in azione!", "noLoot": "Non hai bottino da riciclare.", "stillWanted": "Ma sei ancora ricercato! Scappa dalla polizia.", "alreadyOwn": "Quest'auto è già tua.", "notEnough": "Soldi insufficienti. Servono: {1}", "carBought": "{1} è tua! ({2})", "propBought": "{1} è tuo! Rende {2} ogni minuto.", "escaped": "Hai seminato la polizia!", "released": "Sei libero. Stai attento!", "wantedClear": "Non sei più ricercato.", "needCarArrive": "Porta il cliente in auto!", "marketChanged": "📈 Il mercato auto è cambiato! Compra basso, vendi alto.", "vipActive": "Sei VIP! Guadagni x2 e Limousine VIP sbloccata.", "diedLoot": "Sei morto, il bottino è perso.", "team_Sivil": "Civile", "team_Polis": "Polizia", "level": "Livello {1}", "shift": "Turno: {1}", "loot": "Bottino: {1}", "jail": "IN PRIGIONE: {1} s", "btn_garage": "🚗 LE MIE AUTO", "btn_shop": "🛒 NEGOZIO", "btn_quit": "❌ LASCIA LAVORO", "btn_squad": "👥 SQUADRA", "btn_world": "🌍 MONDO", "btn_quick": "💬 RAPIDI", "btn_lang": "🌐 LINGUA", "chan_general": "💭 Chat: Tutti", "chan_team": "💭 Chat: Team", "chan_squad": "💭 Chat: Squadra", "galeri_title": "CONCESSIONARIA SON DURAK", "galeri_sub": "I prezzi cambiano ogni 5 minuti. Compra basso, vendi alto!", "yours": "(TUA)", "speed": "Velocità {1}", "market": "Mercato {1}%", "sellFor": "Vendita: {1}", "buyBtn": "COMPRA {1}", "sellBtn": "VENDI {1}", "garage_title": "LE MIE AUTO", "garage_sub": "L'auto appare davanti a te. Avvicinati e premi E.", "call": "CHIAMA", "remove_title": "Metti via l'auto", "remove_sub": "Rimuove l'auto che hai chiamato", "remove": "RIMUOVI", "maxSpeed": "Velocità max {1}", "emlak_title": "AGENZIA IMMOBILIARE", "emlak_sub": "Gli immobili rendono ogni minuto mentre sei online.", "income": "Rendita: {1} / min", "owned": "TUO", "shop_title": "NEGOZIO", "shop_sub": "Gli acquisti sostengono lo sviluppo del gioco.", "vip_name": "⭐ Abbonamento VIP", "vip_desc": "Guadagni x2 + Limousine VIP", "active": "ATTIVO", "buy": "COMPRA", "soon": "PRESTO", "money_desc": "Aggiunto subito al tuo conto", "help": "Guida con frecce/WASD. SALTA per scendere.", "kmh": "km/h", "prop_bufe": "Chiosco Simit & Tè", "prop_yikama": "Autolavaggio", "prop_kafe": "Caffè sul Bosforo", "prop_galeri": "Filiale concessionaria", "prop_plaza": "Ufficio nel grattacielo", "squad_title": "SQUADRA (max 4)", "squad_sub": "Invita giocatori, chatta in privato, vedetevi attraverso i muri.", "squad_member": "Membro", "squad_leader": "Capo", "invite": "INVITA", "leave": "ESCI", "leave_title": "Lascia la squadra", "private_title": "Server privato di squadra", "private_sub": "Porta tutta la squadra su un server privato", "go": "VAI", "inviteFrom": "{1} ti ha invitato nella sua squadra!", "accept": "ACCETTA", "decline": "RIFIUTA", "inviteSent": "Invito inviato a {1}.", "joinedSquad": "{1} è entrato nella squadra!", "leftSquad": "{1} ha lasciato la squadra.", "squadFull": "Squadra piena (4/4).", "inSquadAlready": "Questo giocatore è già in una squadra.", "notLeader": "Solo il capo può farlo.", "teleporting": "Passaggio al server privato...", "teleportFail": "I server privati funzionano solo nel gioco pubblicato.", "noPlayers": "Ancora nessun altro giocatore su questo server.", "squadDisbanded": "Squadra sciolta.", "world_title": "CHAT MONDIALE", "world_sub": "Parla con i giocatori di tutti i server del mondo.", "send": "INVIA", "world_ph": "Scrivi un messaggio...", "worldCooldown": "Aspetta qualche secondo tra un messaggio e l'altro.", "chatRestricted": "La chat è disattivata per il tuo account.", "quick_title": "MESSAGGI RAPIDI", "quick_sub": "Ognuno li vede nella propria lingua.", "q_help": "Aiutami!", "q_come": "Vieni qui!", "q_police": "Arriva la polizia!", "q_go": "Andiamo!", "q_thanks": "Grazie!", "q_nice": "Grande!", "q_race": "Facciamo una gara?", "q_gg": "GG!", "lang_title": "LINGUA", "lang_sub": "Scegli la tua lingua", "select": "SCEGLI", "pa_galeri": "Entra in concessionaria", "pa_taksi": "Inizia turno taxi", "pa_kurye": "Prendi lavoro da corriere", "pa_banka": "Rapina il caveau", "pa_polis": "Polizia / Civile", "pa_depo": "Ricicla bottino", "pa_emlak": "Compra immobile", "pa_car": "Sali", "pa_arrest": "Arresta", "btn_trade": "🔄 SCAMBIO", "trade_title": "SCAMBIO AUTO", "trade_sub": "Scegli un giocatore per scambiare auto.", "trade_btn": "SCAMBIA", "trade_give": "Quale auto dai?", "trade_want": "Quale auto vuoi?", "trade_none": "Nessuna auto scambiabile.", "trade_offer_title": "OFFERTA DI SCAMBIO", "trade_offer_sub": "{1} vuole la tua {2} e offre {3}.", "trade_youget": "Ricevi", "trade_yougive": "Dai", "tradeSent": "Offerta inviata a {1}.", "tradeDone": "Scambio fatto! Hai dato {1} e ricevuto {2}.", "tradeDeclined": "{1} ha rifiutato.", "tradeFailed": "Scambio fallito: un'auto non è più disponibile.", "tradeBusy": "Quel giocatore ha già un'offerta in sospeso.", "rareDrop": "⭐ AUTO LEGGENDARIA: {1}! Segui il raggio di luce, il primo la prende!", "rareClaimed": "⭐ {1} ha preso la leggendaria {2}!", "rareGone": "L'auto leggendaria è sparita...", "r_rareDup": "Hai già {1} — bonus in denaro", "r_offline": "I tuoi immobili hanno guadagnato mentre eri via", "weekendOn": "🎉 FESTIVAL DEL WEEKEND! Guadagni x2 e più auto leggendarie!", "pa_rare": "Prendi l'auto leggendaria"}}};
+const EXTRA = {
+  rareYou:{en:"⭐ You grabbed the legendary {1}! Find it in MY CARS.",tr:"⭐ Efsane {1} artık senin! ARABALARIM menüsünde.",es:"⭐ ¡Conseguiste el legendario {1}! Está en MIS AUTOS.",pt:"⭐ Você pegou o lendário {1}! Veja em MEUS CARROS.",de:"⭐ Du hast das legendäre {1}! Unter MEINE AUTOS.",fr:"⭐ Tu as la légendaire {1} ! Dans MES VOITURES.",id:"⭐ Kamu dapat {1} legendaris! Ada di MOBILKU.",it:"⭐ Hai preso la leggendaria {1}! In LE MIE AUTO."},
+  rushOk:{en:"⏱ Checkpoint! +{1}  🔥x{2}",tr:"⏱ Kontrol noktası! +{1}  🔥x{2}",es:"⏱ ¡Punto de control! +{1}  🔥x{2}",pt:"⏱ Checkpoint! +{1}  🔥x{2}",de:"⏱ Checkpoint! +{1}  🔥x{2}",fr:"⏱ Checkpoint ! +{1}  🔥x{2}",id:"⏱ Checkpoint! +{1}  🔥x{2}",it:"⏱ Checkpoint! +{1}  🔥x{2}"},
+  rushFail:{en:"⏱ Time's up! Streak lost",tr:"⏱ Süre doldu! Seri bitti",es:"⏱ ¡Se acabó el tiempo! Racha perdida",pt:"⏱ Acabou o tempo! Sequência perdida",de:"⏱ Zeit abgelaufen! Serie verloren",fr:"⏱ Temps écoulé ! Série perdue",id:"⏱ Waktu habis! Streak hilang",it:"⏱ Tempo scaduto! Serie persa"},
+  rushStart:{en:"⏱ Drive to the blue light before time runs out!",tr:"⏱ Süre bitmeden mavi ışığa sür!",es:"⏱ ¡Conduce a la luz azul antes de que acabe el tiempo!",pt:"⏱ Dirija até a luz azul antes do tempo acabar!",de:"⏱ Fahr zum blauen Licht, bevor die Zeit abläuft!",fr:"⏱ Fonce vers la lumière bleue avant la fin du temps !",id:"⏱ Menyetir ke cahaya biru sebelum waktu habis!",it:"⏱ Guida verso la luce blu prima che scada il tempo!"},
+  web_help:{en:"WASD/Arrows: walk & drive • E: interact / get in-out • Space: brake",tr:"WASD/Yön tuşları: yürü ve sür • E: etkileşim / araca bin-in • Boşluk: fren",es:"WASD/Flechas: caminar y conducir • E: interactuar / subir-bajar • Espacio: freno",pt:"WASD/Setas: andar e dirigir • E: interagir / entrar-sair • Espaço: freio",de:"WASD/Pfeile: laufen & fahren • E: interagieren / ein-/aussteigen • Leertaste: Bremse",fr:"ZQSD/Flèches : marcher et conduire • E : interagir / monter-descendre • Espace : frein",id:"WASD/Panah: jalan & menyetir • E: interaksi / naik-turun • Spasi: rem",it:"WASD/Frecce: cammina e guida • E: interagisci / sali-scendi • Spazio: freno"},
+  ad_reward:{en:"📺 Watch an ad: +{1}",tr:"📺 Reklam izle: +{1}",es:"📺 Ver un anuncio: +{1}",pt:"📺 Assistir anúncio: +{1}",de:"📺 Werbung ansehen: +{1}",fr:"📺 Regarder une pub : +{1}",id:"📺 Tonton iklan: +{1}",it:"📺 Guarda un annuncio: +{1}"},
+};
+let lang = "en";
+function detectLang(){
+  const saved = save && save.lang;
+  if (saved && L10N.data[saved]) return saved;
+  const nav = (navigator.language || "en").slice(0,2).toLowerCase();
+  return L10N.data[nav] ? nav : "en";
+}
+function T(key, ...a){
+  let s = (L10N.data[lang] && L10N.data[lang][key]) || (L10N.data.en[key]) || (EXTRA[key] && (EXTRA[key][lang] || EXTRA[key].en)) || key;
+  return s.replace(/\{(\d)\}/g, (_, n) => a[n-1] !== undefined ? String(a[n-1]) : "");
+}
+const fmt = n => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " ₺";
+
+// ============================================================ AYARLAR
+const CARS = [
+  {id:"kivilcim",name:"Kıvılcım 1.4",price:0,max:42,color:"#ebe8dc",w:6,l:11},
+  {id:"poyraz",name:"Poyraz Sedan",price:8000,max:52,color:"#2a2a30",w:6.4,l:12},
+  {id:"dolmus",name:"Sarı Dolmuş",price:15000,max:47,color:"#f0c81e",w:7,l:15},
+  {id:"kanyon",name:"Kanyon SUV",price:25000,max:57,color:"#781419",w:7,l:12.5},
+  {id:"yildirim",name:"Yıldırım GT",price:60000,max:70,color:"#145ac8",w:6.6,l:12},
+  {id:"alev",name:"Alev Süper",price:150000,max:84,color:"#ff7800",w:7,l:12.5},
+  // efsane araclar: galeride yok, sadece haritadaki isik huzmesinden kapilir
+  {id:"altin",name:"Altın Şimşek",price:0,max:92,color:"#ffc828",w:6.8,l:12.5,rare:true},
+  {id:"hayalet",name:"Neon Hayalet",price:0,max:86,color:"#963cff",w:6.6,l:12,rare:true},
+  {id:"klasik",name:"Kraliyet Klasik",price:0,max:66,color:"#006e5a",w:6.8,l:14,rare:true},
+];
+const RARE = {every:420, weekendEvery:180, life:150, dupMoney:15000, first:20};
+const RUSH = {start:5, baseTime:7, perUnit:1/24, reward:150, cooldown:3};
+const OFFLINE = {ratio:0.5, maxHours:8};
+const isWeekend = () => { const d = new Date().getUTCDay(); return d === 0 || d === 6; };
+const PROPS = [{id:"bufe",price:5000,income:60},{id:"yikama",price:20000,income:220},{id:"kafe",price:60000,income:650},{id:"galeri",price:150000,income:1600},{id:"plaza",price:500000,income:5500}];
+const JOBS = {taksi:{perUnit:0.7,min:150,xp:20,car:true},kurye:{perUnit:0.5,min:100,xp:15,car:false}};
+const CFG = {start:2500,daily:1000,xpLvl:100,robMin:3000,robMax:6000,robCd:180,robHold:3,jailTime:20,decay:20,arrestReward:400,marketEvery:300,adReward:1000};
+const carDef = id => CARS.find(c => c.id === id);
+
+// ============================================================ KAYIT
+const SAVE_KEY = "sondurak_web_v1";
+let save = null;
+function defaults(){ return {money:CFG.start,xp:0,cars:{kivilcim:true},props:{},lastDay:0,lang:"",lastSeen:0,stats:{jobs:0,rob:0}}; }
+function loadSave(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch(e) { d = null; }
+  const def = defaults();
+  if (!d || typeof d !== "object") return def;
+  for (const k in def) if (d[k] === undefined || typeof d[k] !== typeof def[k]) d[k] = def[k];
+  d.cars.kivilcim = true;
+  return d;
+}
+function writeSave(){ try { save.lastSeen = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
+save = loadSave();
+const lastSeenAtLoad = save.lastSeen || 0;
+lang = detectLang();
+
+// ============================================================ DUNYA
+const N = 6, CELL = 170, ROAD = 30, BLOCK = CELL - ROAD, EXT = N*CELL + ROAD;
+const roadC = i => -EXT/2 + ROAD/2 + i*CELL;
+const blockC = b => roadC(b) + CELL/2;
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(1453);
+const PAL = ["#c4b4a0","#aaa096","#d2c8b9","#967864","#78828c","#b98c6e","#5a6473","#e1d7c8"];
+const solids = [];      // {x,y,w,h,height,color,roof}
+const lampPts = [];
+const delivery = [];
+const LM = {};
+const LMDEF = {
+  "3_2":{id:"galeri",title:"🚗 SON DURAK MOTORS",color:"#ffc828"},
+  "2_3":{id:"taksi",title:"🚕 TAXI",color:"#ffdc00"},
+  "1_2":{id:"kurye",title:"📦 COURIER",color:"#ff7828"},
+  "4_4":{id:"banka",title:"🏦 CENTRAL BANK",color:"#50dc78"},
+  "1_1":{id:"polis",title:"🚓 POLICE",color:"#468cff"},
+  "5_0":{id:"depo",title:"⚓ HARBOR DEPOT",color:"#c85050"},
+  "3_3":{id:"emlak",title:"🏢 REAL ESTATE",color:"#b478ff"},
+  "2_2":{id:"meydan"},"0_0":{id:"hapis"},
+};
+let SPAWN = {x:0,y:0}, JAIL = {x:0,y:0};
+for (let bx = 0; bx < N; bx++) for (let by = 0; by < N; by++) {
+  const cx = blockC(bx), cy = blockC(by), d = LMDEF[bx+"_"+by];
+  if (!d) {
+    for (const [ox,oy] of [[-32,-32],[32,-32],[-32,32],[32,32]]) {
+      const h = 24 + Math.floor(R()*90), col = PAL[Math.floor(R()*PAL.length)];
+      solids.push({x:cx+ox-27,y:cy+oy-27,w:54,h:54,height:h,color:col});
+    }
+    delivery.push({x:cx,y:cy+66},{x:cx,y:cy-66},{x:cx+66,y:cy},{x:cx-66,y:cy});
+  } else if (d.id === "meydan") {
+    SPAWN = {x:cx, y:cy+35};
+  } else if (d.id === "hapis") {
+    JAIL = {x:cx, y:cy};
+    const c = "#3c3c41";
+    solids.push({x:cx-36,y:cy-36,w:72,h:3,height:20,color:c},{x:cx-36,y:cy+33,w:72,h:3,height:20,color:c},{x:cx-36,y:cy-36,w:3,h:72,height:20,color:c},{x:cx+33,y:cy-36,w:3,h:72,height:20,color:c});
+    LM.hapis = {x:cx,y:cy,title:"🔒 JAIL",color:"#ff5050"};
+  } else {
+    const hgt = d.id === "banka" ? 60 : 26;
+    solids.push({x:cx-40,y:cy-50,w:80,h:56,height:hgt,color:shade(d.color,-0.55),accent:d.color,title:d.title});
+    LM[d.id] = {x:cx, y:cy+50, title:d.title, color:d.color, key:"pa_"+d.id};
+  }
+}
+for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) if ((i+j)%2===0) lampPts.push({x:roadC(i)+17,y:roadC(j)+17});
+function shade(hex, f){
+  const n = parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255;
+  const t = f<0?0:255, p=Math.abs(f);
+  r=Math.round((t-r)*p)+r; g=Math.round((t-g)*p)+g; b=Math.round((t-b)*p)+b;
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function nearestRoadIdx(v){ return Math.max(0, Math.min(N, Math.round((v + EXT/2 - ROAD/2)/CELL))); }
+function onRoad(x,y){
+  const i = nearestRoadIdx(x), j = nearestRoadIdx(y);
+  return Math.abs(x-roadC(i)) <= ROAD/2 || Math.abs(y-roadC(j)) <= ROAD/2;
+}
+
+// ============================================================ VARLIKLAR
+const player = {x:SPAWN.x, y:SPAWN.y, a:-Math.PI/2, car:null, r:1.6};
+const cars = [];
+let ownCar = null;
+function makeCar(def, x, y, a, kind){
+  const c = {def, x, y, a, speed:0, kind, color:def.color, w:def.w, l:def.l, max:def.max, wp:null, stuck:0};
+  cars.push(c); return c;
+}
+const POLICE_DEF = {id:"police",name:"Police",price:0,max:66,color:"#1b2a55",w:6.6,l:12};
+const NPC_COLORS = ["#c0392b","#2980b9","#27ae60","#8e44ad","#7f8c8d","#d35400","#16a085","#f1c40f","#ecf0f1"];
+function spawnTraffic(){
+  for (let k = 0; k < 16; k++) {
+    const i = Math.floor(R()*(N+1)), j = Math.floor(R()*(N+1));
+    const def = {...CARS[Math.floor(R()*4)]}; def.color = NPC_COLORS[k % NPC_COLORS.length];
+    const horiz = R() < 0.5;
+    const x = horiz ? roadC(Math.floor(R()*N)) + 60 : roadC(i) + 7;
+    const y = horiz ? roadC(j) + 7 : roadC(Math.floor(R()*N)) + 60;
+    const c = makeCar(def, x, y, horiz ? 0 : Math.PI/2, "npc");
+    c.max = 18 + R()*6;
+  }
+  // park edilmis araclar (calinabilir)
+  for (let k = 0; k < 8; k++) {
+    const i = Math.floor(R()*(N+1)), b = Math.floor(R()*N);
+    const def = {...CARS[1+Math.floor(R()*4)]}; def.color = NPC_COLORS[(k+3)%NPC_COLORS.length];
+    makeCar(def, roadC(i) - 12, roadC(b) + 40 + R()*80, Math.PI/2, "parked");
+  }
+}
+
+// ============================================================ OYUN DURUMU
+const S = {wanted:0, wantedT:0, loot:0, job:null, target:null, targetKey:null, jobStart:null, jailUntil:0, bankReady:0,
+  robHold:0, market:{}, marketPrev:{}, clock:9, bust:0, lastIncome:0, lastMarket:0, playing:false, panel:null};
+for (const c of CARS) { S.market[c.id] = 1; S.marketPrev[c.id] = 1; }
+const level = () => Math.floor(save.xp / CFG.xpLvl) + 1;
+const buyPrice = c => Math.floor(c.price * S.market[c.id]);
+const sellPrice = c => Math.floor(c.price * S.market[c.id] * 0.9);
+
+// ============================================================ ARAYUZ
+const $ = id => document.getElementById(id);
+function toast(text, kind){
+  const t = document.createElement("div"); t.className = "toast k-" + (kind||"info"); t.textContent = text;
+  const box = $("toasts"); box.appendChild(t);
+  while (box.children.length > 5) box.removeChild(box.firstChild);
+  setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 450); }, 4200);
+}
+const note = (key, kind, ...a) => toast(T(key, ...a), kind);
+function addMoney(n, reasonKey, ...a){
+  save.money = Math.max(0, save.money + Math.floor(n));
+  if (n > 0 && reasonKey) toast("+" + fmt(n) + "  " + T(reasonKey, ...a), "money");
+  writeSave(); hud();
+}
+function addXP(n){
+  const before = level(); save.xp += n;
+  if (level() > before) note("levelUp", "level", level());
+  writeSave(); hud();
+}
+function setWanted(n, reasonKey){
+  const old = S.wanted; S.wanted = Math.max(0, Math.min(5, n)); S.wantedT = 0;
+  if (reasonKey && S.wanted > old) toast(T(reasonKey) + "  " + "★".repeat(S.wanted), "crime");
+  hud();
+}
+function hud(){
+  $("hMoney").textContent = fmt(save.money);
+  $("hLvl").textContent = T("level", level()) + "  |  " + T("team_Sivil");
+  $("hXp").style.width = ((save.xp % CFG.xpLvl) / CFG.xpLvl * 100) + "%";
+  const st = $("hStars"); st.textContent = S.wanted > 0 ? "★".repeat(S.wanted) + "☆".repeat(5-S.wanted) : "☆☆☆☆☆";
+  st.className = "stars" + (S.wanted > 0 ? " on" : "");
+  $("hJob").textContent = S.job ? T("shift", T("job_" + S.job)) : "";
+  $("hLoot").textContent = S.loot > 0 ? T("loot", fmt(S.loot)) : "";
+}
+const MENU = [
+  ["btn_garage","b-blue",() => showGarage()],
+  ["btn_shop","b-gold",() => showShop()],
+  ["btn_quit","b-gray",() => stopJob(true)],
+  ["btn_lang","b-gray",() => showLang()],
+];
+function buildMenu(){
+  const m = $("menu"); m.innerHTML = "";
+  for (const [k,cls,fn] of MENU) { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = T(k); b.onclick = fn; m.appendChild(b); }
+}
+function openPanel(titleKey, subKey, rows, reopen){
+  S.panel = reopen || null;
+  $("pTitle").textContent = T(titleKey); $("pSub").textContent = subKey ? T(subKey) : "";
+  const list = $("pList"); list.innerHTML = "";
+  for (const r of rows) {
+    const row = document.createElement("div"); row.className = "row";
+    const info = document.createElement("div");
+    const t = document.createElement("div"); t.className = "t"; t.textContent = r.t; info.appendChild(t);
+    if (r.s) { const s = document.createElement("div"); s.className = "s"; s.textContent = r.s; info.appendChild(s); }
+    const b = document.createElement("button"); b.className = "btn " + (r.cls || "b-blue"); b.textContent = r.b;
+    if (r.fn) b.onclick = r.fn; else b.disabled = true;
+    row.appendChild(info); row.appendChild(b); list.appendChild(row);
+  }
+  $("panel").style.display = "flex";
+}
+function closePanel(){ $("panel").style.display = "none"; S.panel = null; }
+$("pClose").onclick = closePanel;
+function refreshPanel(){ if (S.panel) S.panel(); }
+
+function showGaleri(){
+  const rows = CARS.filter(c => c.price > 0).map(c => {
+    const tr = S.market[c.id] > S.marketPrev[c.id] ? " ▲" : S.market[c.id] < S.marketPrev[c.id] ? " ▼" : "";
+    const sub = T("speed", c.max) + " • " + T("market", Math.round(S.market[c.id]*100)) + tr + " • " + T("sellFor", fmt(sellPrice(c)));
+    return save.cars[c.id]
+      ? {t:c.name + "  " + T("yours"), s:sub, b:T("sellBtn", fmt(sellPrice(c))), cls:"b-orange", fn:() => sellCar(c)}
+      : {t:c.name, s:sub, b:T("buyBtn", fmt(buyPrice(c))), cls:"b-green", fn:() => buyCar(c)};
+  });
+  openPanel("galeri_title", "galeri_sub", rows, showGaleri);
+}
+function buyCar(c){
+  if (!nearLM("galeri", 40)) return;
+  if (save.cars[c.id]) return note("alreadyOwn","warn");
+  const p = buyPrice(c); if (save.money < p) return note("notEnough","warn",fmt(p));
+  save.money -= p; save.cars[c.id] = true; note("carBought","money",c.name,fmt(p)); addXP(10); writeSave(); hud(); showGaleri();
+}
+function sellCar(c){
+  if (!nearLM("galeri", 40) || !save.cars[c.id] || c.price <= 0) return;
+  const p = sellPrice(c); delete save.cars[c.id];
+  if (ownCar && ownCar.def.id === c.id) { if (player.car === ownCar) exitCar(); removeCar(ownCar); ownCar = null; }
+  addMoney(p, "r_sold", c.name); showGaleri();
+}
+function showGarage(){
+  const rows = CARS.filter(c => save.cars[c.id]).map(c => ({t:c.name, s:T("maxSpeed", c.max), b:T("call"), cls:"b-blue", fn:() => { spawnOwn(c); closePanel(); }}));
+  rows.push({t:T("remove_title"), s:T("remove_sub"), b:T("remove"), cls:"b-gray", fn:() => { if (ownCar) { if (player.car === ownCar) exitCar(); removeCar(ownCar); ownCar = null; } closePanel(); }});
+  openPanel("garage_title", "garage_sub", rows, showGarage);
+}
+function showEmlak(){
+  const rows = PROPS.map(p => save.props[p.id]
+    ? {t:T("prop_"+p.id), s:T("income", fmt(p.income)), b:T("owned"), cls:"b-gray"}
+    : {t:T("prop_"+p.id), s:T("income", fmt(p.income)), b:T("buyBtn", fmt(p.price)), cls:"b-purple", fn:() => {
+        if (!nearLM("emlak", 40) || save.props[p.id]) return;
+        if (save.money < p.price) return note("notEnough","warn",fmt(p.price));
+        save.money -= p.price; save.props[p.id] = true; note("propBought","money",T("prop_"+p.id),fmt(p.income)); addXP(30); writeSave(); hud(); showEmlak();
+      }});
+  openPanel("emlak_title", "emlak_sub", rows, showEmlak);
+}
+function showShop(){
+  const rows = [];
+  if (CG.ready) rows.push({t:T("ad_reward", fmt(CFG.adReward)), s:T("money_desc"), b:T("go"), cls:"b-gold", fn:() => CG.rewarded(() => addMoney(CFG.adReward, "r_purchase"))});
+  else rows.push({t:T("ad_reward", fmt(CFG.adReward)), s:T("money_desc"), b:T("soon"), cls:"b-gray"});
+  openPanel("shop_title", "shop_sub", rows, showShop);
+}
+function showLang(){
+  const rows = L10N.langs.map(l => l.code === lang ? {t:l.name, s:l.code, b:"✔", cls:"b-gray"} : {t:l.name, s:l.code, b:T("select"), cls:"b-blue", fn:() => { lang = l.code; save.lang = l.code; writeSave(); relabel(); showLang(); }});
+  openPanel("lang_title", "lang_sub", rows, showLang);
+}
+function relabel(){ buildMenu(); hud(); $("sHelp").textContent = T("web_help"); }
+
+// ============================================================ ARAC ISLEMLERI
+function removeCar(c){ const i = cars.indexOf(c); if (i >= 0) cars.splice(i,1); }
+function spawnOwn(def){
+  if (S.jailUntil) return;
+  if (player.car) return note("exitFirst","warn");
+  if (ownCar) removeCar(ownCar);
+  // en yakin yola koy
+  const i = nearestRoadIdx(player.x), j = nearestRoadIdx(player.y);
+  let x = player.x, y = player.y, a = 0;
+  if (Math.abs(player.x - roadC(i)) < Math.abs(player.y - roadC(j))) { x = roadC(i) + 7; a = Math.PI/2; } else { y = roadC(j) + 7; a = 0; }
+  ownCar = makeCar(def, x, y, a, "own");
+  note("carReady","info",def.name);
+}
+function enterCar(c){
+  if (c.kind === "police") return;
+  if (c.kind !== "own") { setWanted(Math.max(S.wanted, 1), "carTheft"); c.kind = "stolen"; }
+  player.car = c; c.speed = 0;
+}
+function exitCar(){
+  const c = player.car; if (!c) return;
+  player.car = null; c.speed = 0;
+  const side = c.a + Math.PI/2;
+  player.x = c.x + Math.cos(side)*(c.w/2+3); player.y = c.y + Math.sin(side)*(c.w/2+3);
+  if (hitsSolid(player.x, player.y, player.r)) { player.x = c.x - Math.cos(side)*(c.w/2+3); player.y = c.y - Math.sin(side)*(c.w/2+3); }
+}
+
+// ============================================================ MESLEK / SUC
+const nearLM = (id, r) => { const l = LM[id]; const p = pos(); return l && Math.hypot(p.x-l.x, p.y-l.y) <= r; };
+const pos = () => player.car ? {x:player.car.x, y:player.car.y} : {x:player.x, y:player.y};
+function pickDest(minD){
+  const p = pos(); let best = delivery[0];
+  for (let k = 0; k < 30; k++) { const d = delivery[Math.floor(Math.random()*delivery.length)]; best = d; if (Math.hypot(d.x-p.x, d.y-p.y) >= minD) break; }
+  return best;
+}
+function startJob(id){
+  if (S.loot > 0) return note("haveLoot","warn");
+  if (JOBS[id].car && !player.car) return note("taxiNeedCar","warn");
+  S.job = id; note("jobStart","job",T("job_"+id)); nextTarget(); hud();
+}
+function nextTarget(){
+  S.target = pickDest(200); S.jobStart = pos(); S.targetKey = S.job === "taksi" ? "mk_customer" : "mk_delivery";
+}
+function stopJob(manual){
+  if (manual && S.job) note("shiftEnd","info");
+  S.job = null; if (S.loot <= 0) { S.target = null; S.targetKey = null; } hud();
+}
+function completeLeg(){
+  const j = JOBS[S.job];
+  const d = Math.hypot(S.target.x - S.jobStart.x, S.target.y - S.jobStart.y);
+  const pay = Math.floor(Math.max(j.min, d*j.perUnit) * (1 + (level()-1)*0.02)) * (isWeekend() ? 2 : 1);
+  save.stats.jobs++;
+  addMoney(pay, "r_job", T("job_"+S.job)); addXP(j.xp); nextTarget();
+}
+function interact(){
+  if (S.jailUntil) return;
+  if (S.panel || $("panel").style.display === "flex") return;
+  const k = nearKiosk();
+  if (k) {
+    switch (k) {
+      case "galeri": return showGaleri();
+      case "emlak": return showEmlak();
+      case "taksi": return startJob("taksi");
+      case "kurye": return startJob("kurye");
+      case "depo":
+        if (S.loot <= 0) return note("noLoot","warn");
+        save.stats.rob++; const amt = S.loot; S.loot = 0; S.target = null; addMoney(amt, "r_loot"); note("stillWanted","crime"); return;
+      case "banka": return; // basili tutma ile
+    }
+  }
+  if (player.car) return exitCar();
+  let best = null, bd = 11;
+  for (const c of cars) { const d = Math.hypot(c.x-player.x, c.y-player.y); if (d < bd && c.kind !== "police") { bd = d; best = c; } }
+  if (best) enterCar(best);
+}
+function nearKiosk(){
+  const p = pos();
+  for (const id in LM) { if (id === "hapis" || id === "polis") continue; const l = LM[id]; if (Math.hypot(p.x-l.x, p.y-l.y) <= 14) return id; }
+  return null;
+}
+function robTick(dt, holding){
+  const prog = $("prog");
+  if (holding && !player.car && nearLM("banka", 14) && !S.jailUntil && S.loot <= 0) {
+    if (performance.now()/1000 < S.bankReady) { if (S.robHold === 0) note("bankEmpty","warn",Math.ceil(S.bankReady - performance.now()/1000)); S.robHold = -1; prog.style.display = "none"; return; }
+    if (S.robHold < 0) return;
+    S.robHold += dt; prog.style.display = "block"; prog.firstChild.style.width = Math.min(100, S.robHold/CFG.robHold*100) + "%";
+    if (S.robHold >= CFG.robHold) {
+      S.robHold = 0; prog.style.display = "none";
+      S.bankReady = performance.now()/1000 + CFG.robCd;
+      stopJob(false);
+      S.loot = CFG.robMin + Math.floor(Math.random()*(CFG.robMax-CFG.robMin));
+      setWanted(Math.max(S.wanted, 3), "bankRobbed"); addXP(40);
+      S.target = {x:LM.depo.x, y:LM.depo.y}; S.targetKey = "mk_depot";
+      note("lootInfo","crime",fmt(S.loot)); hud();
+    }
+  } else { if (!holding) S.robHold = 0; prog.style.display = "none"; }
+}
+function bust(){
+  const stars = Math.max(1, S.wanted), fine = Math.min(save.money, 250*stars);
+  save.money -= fine;
+  if (S.loot > 0) note("lootSeized","crime",fmt(S.loot));
+  S.loot = 0; stopJob(false); S.target = null; setWanted(0);
+  if (player.car) { player.car.speed = 0; player.car = null; }
+  player.x = JAIL.x; player.y = JAIL.y;
+  S.jailUntil = performance.now()/1000 + CFG.jailTime;
+  for (let i = cars.length-1; i >= 0; i--) if (cars[i].kind === "police") cars.splice(i,1);
+  note("jailed","crime",CFG.jailTime,fmt(fine)); writeSave(); hud();
+}
+
+// ============================================================ FIZIK
+function hitsSolid(x, y, r){
+  for (const s of solids) {
+    const cx = Math.max(s.x, Math.min(x, s.x+s.w)), cy = Math.max(s.y, Math.min(y, s.y+s.h));
+    if ((x-cx)*(x-cx) + (y-cy)*(y-cy) < r*r) return true;
+  }
+  return Math.abs(x) > EXT/2+60 || Math.abs(y) > EXT/2+60;
+}
+function pushOut(o, r){
+  let hit = false;
+  for (const s of solids) {
+    const cx = Math.max(s.x, Math.min(o.x, s.x+s.w)), cy = Math.max(s.y, Math.min(o.y, s.y+s.h));
+    let dx = o.x-cx, dy = o.y-cy, d2 = dx*dx+dy*dy;
+    if (d2 < r*r) {
+      hit = true;
+      if (d2 === 0) { // merkez icerde: en yakin kenara it
+        const l = o.x-s.x, rr = s.x+s.w-o.x, t = o.y-s.y, b = s.y+s.h-o.y, m = Math.min(l,rr,t,b);
+        if (m===l) o.x = s.x-r; else if (m===rr) o.x = s.x+s.w+r; else if (m===t) o.y = s.y-r; else o.y = s.y+s.h+r;
+      } else { const d = Math.sqrt(d2); o.x = cx + dx/d*r; o.y = cy + dy/d*r; }
+    }
+  }
+  const lim = EXT/2+60;
+  if (Math.abs(o.x) > lim) { o.x = Math.sign(o.x)*lim; hit = true; }
+  if (Math.abs(o.y) > lim) { o.y = Math.sign(o.y)*lim; hit = true; }
+  return hit;
+}
+function carCollide(c){
+  const r = c.w/2, off = c.l/2 - r, ca = Math.cos(c.a), sa = Math.sin(c.a);
+  let hit = false;
+  for (const sgn of [1,-1]) {
+    const p = {x:c.x + ca*off*sgn, y:c.y + sa*off*sgn};
+    if (pushOut(p, r)) { hit = true; c.x = p.x - ca*off*sgn; c.y = p.y - sa*off*sgn; }
+  }
+  return hit;
+}
+function driveCar(c, thr, steer, brake, dt){
+  if (thr > 0) c.speed += (c.speed < 0 ? 60 : 24) * thr * dt;
+  else if (thr < 0) c.speed += (c.speed > 0 ? -60 : -18) * -thr * dt;
+  else c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), 14*dt);
+  if (brake) c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), 80*dt);
+  c.speed = Math.max(-c.max*0.4, Math.min(c.max, c.speed));
+  c.a += steer * 2.3 * Math.min(1, Math.abs(c.speed)/12) * Math.sign(c.speed || 1) * dt;
+  c.x += Math.cos(c.a)*c.speed*dt; c.y += Math.sin(c.a)*c.speed*dt;
+  if (carCollide(c)) c.speed *= -0.25;
+}
+function steerTo(c, tx, ty, dt, speedCap){
+  const want = Math.atan2(ty-c.y, tx-c.x);
+  let diff = want - c.a; while (diff > Math.PI) diff -= 2*Math.PI; while (diff < -Math.PI) diff += 2*Math.PI;
+  const steer = Math.max(-1, Math.min(1, diff*2));
+  const thr = Math.abs(diff) > 1.6 ? 0.3 : 1;
+  const prevMax = c.max; if (speedCap) c.max = Math.min(c.max, speedCap);
+  driveCar(c, thr, steer, false, dt); c.max = prevMax;
+}
+
+// ============================================================ YAPAY ZEKA
+function npcTick(c, dt){
+  if (!c.wp) {
+    const i = nearestRoadIdx(c.x), j = nearestRoadIdx(c.y);
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]].filter(([di,dj]) => i+di >= 0 && i+di <= N && j+dj >= 0 && j+dj <= N);
+    const fwd = [Math.round(Math.cos(c.a)), Math.round(Math.sin(c.a))];
+    let opts = dirs.filter(([di,dj]) => !(di === -fwd[0] && dj === -fwd[1])); if (!opts.length) opts = dirs;
+    const [di,dj] = opts[Math.floor(Math.random()*opts.length)];
+    // sag serit: hareket yonune gore 7 birim kaydir
+    c.wp = {x:roadC(i+di) - dj*7, y:roadC(j+dj) + di*7};
+  }
+  // onunde biri varsa dur
+  let block = false; const ca = Math.cos(c.a), sa = Math.sin(c.a);
+  const others = player.car ? cars : cars.concat([{x:player.x, y:player.y}]);
+  for (const o of others) { if (o === c) continue; const dx = o.x-c.x, dy = o.y-c.y, f = dx*ca+dy*sa, s = Math.abs(-dx*sa+dy*ca); if (f > 0 && f < 16 && s < 5) { block = true; break; } }
+  if (block) { c.speed = Math.max(0, c.speed - 60*dt); c.x += ca*c.speed*dt; c.y += sa*c.speed*dt; }
+  else steerTo(c, c.wp.x, c.wp.y, dt);
+  if (Math.hypot(c.wp.x-c.x, c.wp.y-c.y) < 9) c.wp = null;
+  c.stuck = Math.abs(c.speed) < 1 && !block ? c.stuck + dt : 0;
+  if (c.stuck > 3) { c.wp = null; c.a += Math.PI; c.stuck = 0; }
+}
+function policeTick(c, dt){
+  const p = pos(), d = Math.hypot(p.x-c.x, p.y-c.y);
+  let tx, ty, cap = null;
+  if (d < 60) { tx = p.x; ty = p.y; cap = Math.max(6, Math.min(c.max, d*1.4)); c.wp = null; }
+  else {
+    if (!c.wp || Math.hypot(c.wp.x-c.x, c.wp.y-c.y) < 10) {
+      const i = nearestRoadIdx(c.x), j = nearestRoadIdx(c.y), ti = nearestRoadIdx(p.x), tj = nearestRoadIdx(p.y);
+      const ix = roadC(i), iy = roadC(j);
+      if (Math.hypot(ix-c.x, iy-c.y) > 12) c.wp = {x:ix, y:iy};          // once en yakin kavsaga (yol uzerinden)
+      else {
+        let ni = i, nj = j;
+        if (Math.abs(ti-i) >= Math.abs(tj-j) && ti !== i) ni += Math.sign(ti-i); else if (tj !== j) nj += Math.sign(tj-j);
+        c.wp = (ni === i && nj === j) ? {x:p.x, y:p.y} : {x:roadC(ni), y:roadC(nj)};
+      }
+    }
+    tx = c.wp.x; ty = c.wp.y;
+    const toWp = Math.hypot(tx-c.x, ty-c.y); cap = Math.max(14, Math.min(c.max, toWp*1.6));
+  }
+  steerTo(c, tx, ty, dt, cap);
+  c.stuck = Math.abs(c.speed) < 2 && d > 9 ? c.stuck + dt : 0;
+  if (c.stuck > 1.5) { c.speed = -14; c.a += (Math.random() < 0.5 ? -1 : 1) * 0.9; c.stuck = 0; c.wp = null; }
+}
+function spawnPolice(){
+  const p = pos();
+  for (let k = 0; k < 40; k++) {
+    const i = Math.floor(Math.random()*(N+1)), j = Math.floor(Math.random()*(N+1));
+    const x = roadC(i), y = roadC(j), d = Math.hypot(x-p.x, y-p.y);
+    if (d > 130 && d < 260) { const c = makeCar(POLICE_DEF, x, y, Math.atan2(p.y-y, p.x-x), "police"); c.siren = Math.random()*6; return; }
+  }
+}
+
+// ============================================================ GIRDI
+const keys = {};
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase(); if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) e.preventDefault();
+  if (!keys[k] && (k === "e")) interact();
+  if (k === "escape") closePanel();
+  keys[k] = true;
+});
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+const joy = {x:0, y:0, id:null};
+const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+if (isTouch) {
+  document.body.classList.add("is-touch");
+  $("touch").style.display = "block";
+  const jz = $("joy"), knob = $("knob");
+  const upd = t => { const r = jz.getBoundingClientRect(); let dx = t.clientX-(r.left+r.width/2), dy = t.clientY-(r.top+r.height/2); const m = Math.hypot(dx,dy), lim = r.width/2;
+    if (m > lim) { dx = dx/m*lim; dy = dy/m*lim; } joy.x = dx/lim; joy.y = dy/lim; knob.style.transform = `translate(${dx}px,${dy}px)`; };
+  jz.addEventListener("touchstart", e => { e.preventDefault(); const t = e.changedTouches[0]; joy.id = t.identifier; upd(t); }, {passive:false});
+  jz.addEventListener("touchmove", e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joy.id) upd(t); }, {passive:false});
+  const end = e => { for (const t of e.changedTouches) if (t.identifier === joy.id) { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ""; } };
+  jz.addEventListener("touchend", end); jz.addEventListener("touchcancel", end);
+  const hold = (el, key) => { el.addEventListener("touchstart", e => { e.preventDefault(); if (key === "e") interact(); keys[key] = true; }, {passive:false});
+    el.addEventListener("touchend", e => { e.preventDefault(); keys[key] = false; }, {passive:false}); };
+  hold($("tE"), "e"); hold($("tB"), " ");
+}
+function input(){
+  let ix = (keys.d||keys.arrowright?1:0) - (keys.a||keys.q||keys.arrowleft?1:0);
+  let iy = (keys.s||keys.arrowdown?1:0) - (keys.w||keys.z||keys.arrowup?1:0);
+  if (Math.abs(joy.x) > 0.15 || Math.abs(joy.y) > 0.15) { ix = joy.x; iy = joy.y; }
+  return {ix, iy, brake: !!keys[" "], hold: !!keys.e};
+}
+
+// ============================================================ CRAZYGAMES SDK (sadece CrazyGames'te yuklenir)
+const CG = {ready:false, sdk:null,
+  init(){
+    // CrazyGames SDK: yalnizca gercek web sunucusunda (yerel dosya ve Claude onizlemesi haric)
+    if (!/^https?:$/.test(location.protocol) || /claude|localhost|127\.0\.0\.1|github\.io/i.test(location.hostname)) return;
+    const s = document.createElement("script"); s.src = "https://sdk.crazygames.com/crazygames-sdk-v3.js";
+    s.onload = async () => { try { this.sdk = window.CrazyGames.SDK; await this.sdk.init(); this.ready = true; if (S.playing && !document.hidden) this.start(); } catch(e) { this.ready = false; } };
+    document.head.appendChild(s);
+  },
+  start(){ try { this.ready && this.sdk.game.gameplayStart(); } catch(e) {} },
+  stop(){ try { this.ready && this.sdk.game.gameplayStop(); } catch(e) {} },
+  midgame(done){ if (!this.ready) return done && done(); try { this.stop(); this.sdk.ad.requestAd("midgame", {adFinished:() => { this.start(); done && done(); }, adError:() => { this.start(); done && done(); }, adStarted:() => {}}); } catch(e) { done && done(); } },
+  rewarded(ok){ if (!this.ready) return; try { this.stop(); this.sdk.ad.requestAd("rewarded", {adFinished:() => { this.start(); ok(); }, adError:() => { this.start(); }, adStarted:() => {}}); } catch(e) {} },
+};
+CG.init();
+
+// ============================================================ 3D MOTOR (WebGL2, dis kutuphane yok)
+const cv = $("game"), ov = $("ov"), octx = ov.getContext("2d"), mini = $("mini"), mctx = mini.getContext("2d");
+const gl = cv.getContext("webgl2", {antialias:true, powerPreference:"high-performance"});
+let W = 0, H = 0, DPR = 1;
+const cam = {x:SPAWN.x, y:SPAWN.y, yaw:-Math.PI/2, eye:[0,30,0], vp:null, fx:0, fz:0};
+function resize(){
+  DPR = Math.min(isTouch ? 1.5 : 2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = Math.floor(W*DPR); cv.height = Math.floor(H*DPR); ov.width = Math.floor(W*DPR); ov.height = Math.floor(H*DPR);
+}
+addEventListener("resize", resize); resize();
+if (!gl) { document.body.insertAdjacentHTML("beforeend", '<div class="start"><h1>SON DURAK</h1><p>3D (WebGL2) is not supported on this device / browser.</p></div>'); }
+
+// ---- golgelendiriciler
+const VS = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec2 aUv;
+layout(location=3) in vec4 m0; layout(location=4) in vec4 m1; layout(location=5) in vec4 m2; layout(location=6) in vec4 m3;
+layout(location=7) in vec4 aCol; layout(location=8) in vec4 aExt;
+uniform mat4 uVP;
+out vec3 vN; out vec3 vW; out vec2 vUv; out vec2 vUv0; flat out vec4 vCol; flat out vec4 vExt; flat out vec3 vLN;
+void main(){
+  mat4 M = mat4(m0,m1,m2,m3);
+  vec4 w = M*vec4(aPos,1.0);
+  vec3 s2 = vec3(dot(m0.xyz,m0.xyz), dot(m1.xyz,m1.xyz), dot(m2.xyz,m2.xyz));
+  vN = normalize(mat3(M)*(aNor/s2)); vLN = aNor;
+  vec2 uv = aUv;
+  if (abs(aNor.x) > 0.5) uv.x *= sqrt(s2.z); else uv.x *= sqrt(s2.x);
+  if (abs(aNor.y) < 0.5) uv.y *= sqrt(s2.y); else uv.y *= sqrt(s2.z);
+  vUv = uv; vUv0 = aUv; vW = w.xyz; vCol = aCol; vExt = aExt;
+  gl_Position = uVP*w;
+}`;
+const FS = `#version 300 es
+precision highp float;
+in vec3 vN; in vec3 vW; in vec2 vUv; in vec2 vUv0; flat in vec4 vCol; flat in vec4 vExt; flat in vec3 vLN;
+uniform vec3 uSun, uSunCol, uSky, uGround, uFog, uCam; uniform float uFogD, uNight, uTime;
+out vec4 o;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+void main(){
+  int mode = int(vExt.z + 0.5);
+  vec3 base = vCol.rgb; float alpha = vCol.a; vec3 emis = base*vExt.w;
+  if (mode == 4) { float d = length(vUv0-0.5)*2.0; float g = pow(clamp(1.0-d,0.0,1.0),2.0); float k = vExt.x > 0.5 ? uNight : 1.0; o = vec4(base*g*alpha*k, 1.0); return; }
+  if (mode == 5) { float d = length(vUv0-0.5)*2.0; o = vec4(0.0,0.0,0.0, alpha*smoothstep(1.0,0.25,d)); return; }
+  if (mode == 6) { if (abs(vLN.y) > 0.5) discard; float f = pow(1.0-vUv0.y, 1.5); o = vec4(base*f*alpha, 1.0); return; }
+  vec3 n = normalize(vN);
+  if (mode == 1 && abs(vLN.y) < 0.5) {
+    vec2 cell = vUv/vec2(4.0,4.6); vec2 f = fract(cell); vec2 id = mod(floor(cell) + floor(vExt.xy + 0.5) + floor(vLN.xz*17.0 + 0.5), 289.0);
+    vec2 aw = min(fwidth(cell)*1.2, vec2(0.15));
+    float wx = smoothstep(0.18-aw.x, 0.18+aw.x, f.x) - smoothstep(0.82-aw.x, 0.82+aw.x, f.x);
+    float wy = smoothstep(0.24-aw.y, 0.24+aw.y, f.y) - smoothstep(0.80-aw.y, 0.80+aw.y, f.y);
+    float far = smoothstep(140.0, 420.0, length(vW - uCam));
+    float win = mix(clamp(wx*wy, 0.0, 1.0), 0.38, far);
+    float lit = mix(step(0.42, h21(id))*(0.55 + 0.45*h21(id+3.7)), 0.45, far) * uNight;
+    vec3 glass = mix(vec3(0.08,0.11,0.16), uSky, 0.45);
+    base = mix(base, glass, win); emis = vec3(1.0,0.80,0.52)*lit*win;
+  }
+  if (mode == 2) base *= 0.88 + 0.12*h21(floor(vW.xz*1.5));
+  if (mode == 3) base *= 0.82 + 0.18*h21(floor(vW.xz*0.35));
+  if (mode == 8) emis = base*uNight*2.2;
+  float diff = max(dot(n, uSun), 0.0);
+  vec3 amb = mix(uGround, uSky, n.y*0.5 + 0.5);
+  float ao = (mode == 1 || mode == 0) ? mix(0.55, 1.0, smoothstep(0.0, 7.0, vW.y)) : 1.0;
+  vec3 col = base*(amb*0.85 + uSunCol*diff)*ao + emis;
+  if (mode == 7) {
+    vec3 v = normalize(uCam - vW); vec3 hv = normalize(uSun + v);
+    col += uSunCol*pow(max(dot(n,hv),0.0), 60.0)*0.9;
+    vec3 r = reflect(-v, n); col += mix(uGround, uSky, clamp(r.y*0.5+0.5,0.0,1.0))*0.22*(1.0-0.5*uNight);
+  }
+  float dist = length(vW - uCam); float fog = 1.0 - exp(-pow(dist*uFogD, 1.5));
+  col = mix(col, uFog, clamp(fog, 0.0, 1.0));
+  col = col/(col + vec3(0.75))*1.55;
+  o = vec4(pow(col, vec3(0.92)), alpha);
+}`;
+const SKY_VS = `#version 300 es
+layout(location=0) in vec2 p; out vec2 v; void main(){ v = p; gl_Position = vec4(p, 0.9999, 1.0); }`;
+const SKY_FS = `#version 300 es
+precision highp float; in vec2 v; uniform vec3 uZen, uHor; uniform float uNight, uPitch; out vec4 o;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+void main(){ float t = clamp(v.y*0.5 + 0.5 + uPitch, 0.0, 1.0); vec3 c = mix(uHor, uZen, pow(t, 0.75));
+  float st = step(0.9975, h21(floor(gl_FragCoord.xy/2.0)))*uNight*smoothstep(0.35,0.8,t); c += vec3(st);
+  c = c/(c + vec3(0.75))*1.55; o = vec4(pow(c, vec3(0.92)), 1.0); }`;
+function compile(type, src){ const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; }
+function program(vs, fs){ const p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+let PROG, SKY, U = {}, SU = {}, cubeVbo, cubeIbo, skyVao;
+const lists = {};
+function initGL(){
+  PROG = program(VS, FS); SKY = program(SKY_VS, SKY_FS);
+  for (const n of ["uVP","uSun","uSunCol","uSky","uGround","uFog","uCam","uFogD","uNight","uTime"]) U[n] = gl.getUniformLocation(PROG, n);
+  for (const n of ["uZen","uHor","uNight","uPitch"]) SU[n] = gl.getUniformLocation(SKY, n);
+  // birim kup: 24 kose (pos3 nor3 uv2)
+  const F = [[[1,0,0],[0,0,1],[0,1,0]],[[-1,0,0],[0,0,-1],[0,1,0]],[[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[-1,0,0],[0,1,0]],[[0,0,-1],[1,0,0],[0,1,0]]];
+  const v = [], idx = [];
+  F.forEach(([n,u,w], f) => {
+    for (const [a,b] of [[0,0],[1,0],[1,1],[0,1]]) {
+      const p = [0,1,2].map(i => n[i]*0.5 + u[i]*(a-0.5) + w[i]*(b-0.5));
+      v.push(...p, ...n, a, b);
+    }
+    const o = f*4; idx.push(o,o+1,o+2,o,o+2,o+3);
+  });
+  cubeVbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cubeVbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  cubeIbo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cubeIbo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  for (const name of ["static","staticAdd","dyn","dynAlpha","dynAdd"]) lists[name] = makeList();
+  skyVao = gl.createVertexArray(); gl.bindVertexArray(skyVao);
+  const sb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+}
+function makeList(){
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, cubeVbo);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cubeIbo);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib);
+  for (let i = 0; i < 6; i++) { gl.enableVertexAttribArray(3+i); gl.vertexAttribPointer(3+i, 4, gl.FLOAT, false, 96, i*16); gl.vertexAttribDivisor(3+i, 1); }
+  gl.bindVertexArray(null);
+  return {vao, ib, data:[], count:0, cap:0};
+}
+function upload(l, usage){
+  const arr = new Float32Array(l.data); l.count = arr.length/24;
+  gl.bindBuffer(gl.ARRAY_BUFFER, l.ib);
+  if (arr.byteLength > l.cap) { gl.bufferData(gl.ARRAY_BUFFER, arr, usage); l.cap = arr.byteLength; } else gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr);
+}
+function drawList(l){ if (!l.count) return; gl.bindVertexArray(l.vao); gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, l.count); }
+
+// ---- kutu ekleme yardimcilari
+const colCache = {};
+function rgb(hex){ if (colCache[hex]) return colCache[hex]; const n = parseInt(hex.slice(1),16); const c = [(n>>16)/255, (n>>8&255)/255, (n&255)/255]; colCache[hex] = c; return c; }
+// (x,y,z) merkez, a = yon (x-z duzleminde), sx boy, sy yukseklik, sz en
+function box(list, x, y, z, a, sx, sy, sz, hex, al, mode, em, ex, ey){
+  const c = Math.cos(a), s = Math.sin(a), [r,g,b] = rgb(hex);
+  list.data.push(c*sx,0,s*sx,0, 0,sy,0,0, -s*sz,0,c*sz,0, x,y,z,1, r,g,b,al===undefined?1:al, ex||0,ey||0,mode||0,em||0);
+}
+// arac/karakter yerel koordinatina gore parca
+function part(list, o, lx, ly, lz, sx, sy, sz, hex, al, mode, em){
+  const c = Math.cos(o.a), s = Math.sin(o.a);
+  box(list, o.x + c*lx - s*lz, ly, o.y + s*lx + c*lz, o.a, sx, sy, sz, hex, al, mode, em);
+}
+
+// ---- sabit sehir
+function buildStatic(){
+  const L = lists.static, A = lists.staticAdd; L.data = []; A.data = [];
+  box(L, 0, -0.55, 0, 0, EXT+900, 1, EXT+900, "#4f7a3f", 1, 3);
+  for (let bx = 0; bx < N; bx++) for (let by = 0; by < N; by++) {
+    const cx = blockC(bx), cy = blockC(by);
+    box(L, cx, 0.1, cy, 0, 140, 0.3, 140, "#b9b8b1", 1, 0);
+    box(L, cx, 0.12, cy, 0, 138, 0.3, 138, "#a8a7a0", 1, 0);
+  }
+  const pl = blockC(2);
+  box(L, pl, 0.28, pl, 0, 132, 0.1, 132, "#cdb48e", 1, 0);
+  for (let k = 0; k < 4; k++) box(L, pl, 0.8, pl, k*Math.PI/4, 26, 1.2, 11, "#9a9ea4", 1, 0);
+  for (let k = 0; k < 4; k++) box(L, pl, 1.1, pl, k*Math.PI/4, 23, 0.4, 9.5, "#2f7fd0", 1, 7, 0.15);
+  box(L, pl, 4, pl, 0, 2, 7, 2, "#b0b4ba", 1, 0);
+  for (let i = 0; i <= N; i++) {
+    const c = roadC(i);
+    box(L, 0, -0.04, c, 0, EXT, 0.1, ROAD, "#2b2c31", 1, 2);
+    box(L, c, -0.045, 0, 0, ROAD, 0.1, EXT, "#2b2c31", 1, 2);
+    for (let d = -EXT/2 + 5; d < EXT/2; d += 10) {
+      if (Math.abs(((d + EXT/2 - ROAD/2) % CELL) - CELL/2) > CELL/2 - ROAD/2 - 2) continue; // kavsak ici bos
+      box(L, d, 0.02, c, 0, 4.5, 0.02, 0.45, "#e9e9e2", 1, 0, 0.25);
+      box(L, c, 0.02, d, 0, 0.45, 0.02, 4.5, "#e9e9e2", 1, 0, 0.25);
+    }
+    for (let j = 0; j <= N; j++) for (let q = -4; q <= 4; q++) { // yaya gecidi
+      const y = roadC(j); box(L, c + q*3, 0.021, y - ROAD/2 - 3, 0, 1.6, 0.02, 4, "#f2f2ea", 1, 0, 0.2); box(L, c - ROAD/2 - 3, 0.021, y + q*3, 0, 4, 0.02, 1.6, "#f2f2ea", 1, 0, 0.2);
+    }
+  }
+  const R2 = rng(77);
+  for (const s of solids) {
+    const cx = s.x + s.w/2, cy = s.y + s.h/2;
+    if (s.w < 6 || s.h < 6) { box(L, cx, s.height/2, cy, 0, s.w, s.height, s.h, s.color, 1, 0); continue; }
+    box(L, cx, s.height/2, cy, 0, s.w, s.height, s.h, s.color, 1, 1, 0, Math.floor(R2()*97), Math.floor(R2()*61));
+    box(L, cx, s.height + 0.5, cy, 0, s.w + 1.2, 1, s.h + 1.2, shade(s.color, -0.3), 1, 0);
+    box(L, cx, 1.6, cy, 0, s.w + 0.6, 3.2, s.h + 0.6, shade(s.color, -0.42), 1, 0);
+    if (s.accent) {
+      box(L, cx, s.height - 2.5, cy, 0, s.w + 0.4, 2.2, s.h + 0.4, s.accent, 1, 0, 0.9);
+      box(L, cx, s.height + 4.5, cy + s.h/2 - 2, 0, s.w*0.8, 7, 1, "#15161c", 1, 0);
+    } else {
+      for (let k = 0; k < 3; k++) box(L, cx + (R2()-0.5)*s.w*0.6, s.height + 2, cy + (R2()-0.5)*s.h*0.6, 0, 4 + R2()*4, 2.5, 3 + R2()*3, "#8d9096", 1, 0);
+      if (R2() < 0.35) box(L, cx, s.height + 6, cy, 0, 0.4, 10, 0.4, "#444", 1, 0);
+    }
+  }
+  for (const lp of lampPts) {
+    box(L, lp.x, 8, lp.y, 0, 0.6, 16, 0.6, "#2a2b30", 1, 0);
+    box(L, lp.x - 2.5, 16, lp.y - 2.5, Math.PI/4, 7, 0.4, 0.5, "#2a2b30", 1, 0);
+    box(L, lp.x - 4.8, 15.6, lp.y - 4.8, 0, 1.8, 0.5, 1.8, "#ffd9a0", 1, 8);
+    box(A, lp.x - 4.8, 0.06, lp.y - 4.8, 0, 34, 0.02, 34, "#ffb86b", 0.55, 4, 0, 1);
+  }
+  // agaclar
+  const R3 = rng(9);
+  for (let bx = 0; bx < N; bx++) for (let by = 0; by < N; by++) { const d = LMDEF[bx+"_"+by]; if (d && d.id === "hapis") continue;
+    const cx = blockC(bx), cy = blockC(by);
+    for (const [ox,oy] of [[-64,-64],[64,-64],[-64,64],[64,64],[0,-64],[0,64],[-64,0],[64,0]]) { if (R3() < 0.35) continue;
+      const tx = cx+ox, ty = cy+oy, h = 5 + R3()*3; box(L, tx, h/2, ty, 0, 0.8, h, 0.8, "#5b3d22", 1, 0);
+      const g = ["#2f6b2a","#3b7d32","#2a5e2c"][Math.floor(R3()*3)]; box(L, tx, h + 2, ty, R3()*3, 5.5, 4.5, 5.5, g, 1, 0); box(L, tx, h + 4.6, ty, R3()*3, 3.6, 2.6, 3.6, g, 1, 0); } }
+  for (const id in LM) { const l = LM[id]; if (id === "hapis") continue;
+    box(L, l.x, 2.5, l.y, 0, 2.2, 5, 2.2, l.color, 1, 0, 0.8);
+    box(A, l.x, 0.07, l.y, 0, 26, 0.02, 26, l.color, 0.9, 4); }
+  box(L, JAIL.x, 0.25, JAIL.y, 0, 66, 0.2, 66, "#5d5e63", 1, 0);
+  upload(lists.static, gl.STATIC_DRAW); upload(lists.staticAdd, gl.STATIC_DRAW);
+}
+
+// ---- dinamik nesneler
+function carParts(c, night){
+  const D = lists.dyn, A = lists.dynAlpha, G = lists.dynAdd, l = c.l, w = c.w;
+  part(A, c, 0, 0.04, 0, l + 2.5, 0.02, w + 2.2, "#000000", 0.45, 5);
+  part(D, c, 0, 1.55, 0, l, 1.5, w, c.color, 1, 7);
+  part(D, c, l*0.36, 1.25, 0, l*0.18, 0.9, w + 0.05, shade(c.color, -0.25), 1, 7);
+  part(D, c, -l*0.06, 3.0, 0, l*0.5, 1.4, w - 0.5, "#1d2735", 1, 7);
+  part(D, c, -l*0.07, 3.78, 0, l*0.44, 0.22, w - 0.7, c.color, 1, 7);
+  for (const [x, z] of [[l/2-2.3, w/2-0.45],[l/2-2.3, -w/2+0.45],[-l/2+2.1, w/2-0.45],[-l/2+2.1, -w/2+0.45]]) {
+    part(D, c, x, 1.25, z, 2.5, 2.5, 1.0, "#141414", 1, 0);
+    part(D, c, x, 1.25, z + Math.sign(z)*0.52, 1.2, 1.2, 0.05, "#b8bcc4", 1, 7);
+  }
+  part(D, c, l/2 + 0.02, 1.8, w/2 - 1.0, 0.1, 0.5, 1.2, "#fff6d0", 1, 0, 1.6);
+  part(D, c, l/2 + 0.02, 1.8, -w/2 + 1.0, 0.1, 0.5, 1.2, "#fff6d0", 1, 0, 1.6);
+  const braking = c === player.car && (keys[" "] || (input().iy > 0.2 && c.speed > 1));
+  part(D, c, -l/2 - 0.02, 1.9, w/2 - 0.9, 0.1, 0.45, 1.0, "#ff2020", 1, 0, braking ? 2.5 : 0.7);
+  part(D, c, -l/2 - 0.02, 1.9, -w/2 + 0.9, 0.1, 0.45, 1.0, "#ff2020", 1, 0, braking ? 2.5 : 0.7);
+  if (c.kind === "police") {
+    part(D, c, 0.4, 1.6, 0, l*0.34, 1.0, w + 0.06, "#f2f2f2", 1, 7);
+    const on = Math.floor(performance.now()/160) % 2;
+    part(D, c, -l*0.07, 4.05, w*0.18, 0.7, 0.35, w*0.34, on ? "#ff2020" : "#2050ff", 1, 0, 2.5);
+    part(D, c, -l*0.07, 4.05, -w*0.18, 0.7, 0.35, w*0.34, on ? "#2050ff" : "#ff2020", 1, 0, 2.5);
+    part(G, c, 0, 0.08, 0, 24, 0.02, 24, on ? "#ff2a2a" : "#2a5bff", 0.6, 4);
+  }
+  if (c.kind === "own" && c !== player.car) part(G, c, 0, 0.07, 0, l + 8, 0.02, w + 8, "#ffc828", 0.35, 4);
+  if (night > 0.05) part(G, c, l/2 + 9, 0.06, 0, 18, 0.02, 11, "#fff3c8", 0.55*night, 4);
+}
+function pedParts(night){
+  const D = lists.dyn, A = lists.dynAlpha, o = {x:player.x, y:player.y, a:player.a};
+  const t = performance.now()/1000, mv = player.moving ? Math.sin(t*10) : 0;
+  part(A, o, 0, 0.05, 0, 3, 0.02, 3, "#000000", 0.4, 5);
+  part(D, o, mv*0.6, 1.2, 0.45, 0.8, 2.4, 0.8, "#2a3550", 1, 0);
+  part(D, o, -mv*0.6, 1.2, -0.45, 0.8, 2.4, 0.8, "#2a3550", 1, 0);
+  part(D, o, 0, 3.4, 0, 1.1, 2.2, 2.0, "#2f72dc", 1, 0);
+  part(D, o, -mv*0.5, 3.4, 1.35, 0.7, 2.1, 0.6, "#e6b48c", 1, 0);
+  part(D, o, mv*0.5, 3.4, -1.35, 0.7, 2.1, 0.6, "#e6b48c", 1, 0);
+  part(D, o, 0.05, 5.15, 0, 1.15, 1.15, 1.15, "#e6b48c", 1, 0);
+  part(D, o, -0.15, 5.6, 0, 1.2, 0.45, 1.25, "#3a2417", 1, 0);
+}
+
+// ---- matematik
+function persp(fov, asp, n, f){ const t = 1/Math.tan(fov/2); return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]; }
+function lookAt(e, c, u){
+  let zx = e[0]-c[0], zy = e[1]-c[1], zz = e[2]-c[2]; let l = Math.hypot(zx,zy,zz); zx/=l; zy/=l; zz/=l;
+  let xx = u[1]*zz - u[2]*zy, xy = u[2]*zx - u[0]*zz, xz = u[0]*zy - u[1]*zx; l = Math.hypot(xx,xy,xz); xx/=l; xy/=l; xz/=l;
+  const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  return [xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1];
+}
+function mul(a, b){ const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+r]*b[c*4+k]; o[c*4+r] = s; } return o; }
+function project(x, y, z){
+  const m = cam.vp; const cx = m[0]*x + m[4]*y + m[8]*z + m[12], cy = m[1]*x + m[5]*y + m[9]*z + m[13], cw = m[3]*x + m[7]*y + m[11]*z + m[15];
+  if (cw <= 0.1) return null; return {x:(cx/cw*0.5 + 0.5)*W, y:(1 - (cy/cw*0.5 + 0.5))*H, w:cw};
+}
+const lerp = (a, b, t) => a + (b - a)*t;
+const mixc = (a, b, t) => [lerp(a[0],b[0],t), lerp(a[1],b[1],t), lerp(a[2],b[2],t)];
+function angLerp(a, b, t){ let d = b - a; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; return a + d*t; }
+function insideSolid(x, z, y){ for (const s of solids) if (x > s.x - 1 && x < s.x + s.w + 1 && z > s.y - 1 && z < s.y + s.h + 1 && y < s.height + 2) return true; return false; }
+
+// minimap
+const mapImg = document.createElement("canvas"); mapImg.width = mapImg.height = 300;
+(() => { const m = mapImg.getContext("2d"), sc = 300/(EXT+120); m.fillStyle = "#3e5a37"; m.fillRect(0,0,300,300);
+  const tx = v => (v + EXT/2 + 60)*sc; m.fillStyle = "#2c2c31";
+  for (let i = 0; i <= N; i++) { m.fillRect(tx(-EXT/2), tx(roadC(i)-ROAD/2), EXT*sc, ROAD*sc); m.fillRect(tx(roadC(i)-ROAD/2), tx(-EXT/2), ROAD*sc, EXT*sc); }
+  for (const s of solids) { m.fillStyle = s.accent || "#8b8f99"; m.fillRect(tx(s.x), tx(s.y), s.w*sc, s.h*sc); } })();
+const MSC = 300/(EXT+120), mtx = v => (v + EXT/2 + 60)*MSC;
+
+let lastRender = performance.now();
+function render(){
+  if (!gl) return;
+  const now = performance.now(), dt = Math.min(0.05, (now - lastRender)/1000); lastRender = now;
+  // gunduz-gece
+  const h = S.clock, sunAng = (h - 6)/12*Math.PI; const sunY = Math.sin(sunAng);
+  const night = Math.max(0, Math.min(1, (0.12 - sunY)/0.32));
+  const dusk = Math.max(0, 1 - Math.abs(sunY - 0.05)/0.28) * (1 - night*0.6);
+  const sun = [Math.cos(sunAng)*0.6, Math.max(0.12, sunY), 0.55]; const sl = Math.hypot(...sun); sun[0]/=sl; sun[1]/=sl; sun[2]/=sl;
+  let sky = mixc([0.42,0.62,0.92], [0.05,0.07,0.16], night); sky = mixc(sky, [0.95,0.55,0.35], dusk*0.5);
+  let hor = mixc([0.78,0.86,0.95], [0.10,0.12,0.22], night); hor = mixc(hor, [1.0,0.62,0.38], dusk*0.75);
+  const zen = mixc([0.20,0.42,0.85], [0.01,0.02,0.07], night);
+  const sunCol = mixc(mixc([1.05,0.98,0.88], [1.0,0.55,0.3], dusk), [0.10,0.12,0.22], night);
+  const ground = mixc([0.35,0.33,0.28], [0.05,0.05,0.08], night);
+  // kamera
+  const p = pos(), inCar = !!player.car, car = player.car;
+  const heading = inCar ? car.a : player.a;
+  const follow = inCar ? (Math.abs(car.speed) > 1 ? (car.speed < -1 ? heading + Math.PI : heading) : null) : (player.moving ? heading : null);
+  if (follow !== null) cam.yaw = angLerp(cam.yaw, follow, Math.min(1, dt*(inCar ? 3.2 : 1.6)));
+  const spd = inCar ? Math.abs(car.speed) : 0;
+  const dist = inCar ? 19 + spd*0.11 : 11, hgt = inCar ? 7.5 + spd*0.03 : 5.5;
+  const tgt = [p.x, inCar ? 3 : 4.2, p.y];
+  let d = dist;
+  for (let k = 1; k <= 12; k++) { const t = k/12*dist; const ex = p.x - Math.cos(cam.yaw)*t, ez = p.y - Math.sin(cam.yaw)*t, ey = tgt[1] + (hgt - tgt[1] + 3)*t/dist; if (insideSolid(ex, ez, ey)) { d = Math.max(4, t - dist/12); break; } }
+  const eye = [p.x - Math.cos(cam.yaw)*d, tgt[1] + (hgt - tgt[1] + 3)*d/dist, p.y - Math.sin(cam.yaw)*d];
+  cam.eye = [lerp(cam.eye[0], eye[0], Math.min(1, dt*8)), lerp(cam.eye[1], eye[1], Math.min(1, dt*8)), lerp(cam.eye[2], eye[2], Math.min(1, dt*8))];
+  if (!S.playing) { const t = now/9000; cam.eye = [Math.cos(t)*260, 140, Math.sin(t)*260]; }
+  let look = S.playing ? tgt : [0, 20, 0];
+  if (window.__CAM) { cam.eye = window.__CAM.eye; look = window.__CAM.look; }
+  const fov = (inCar ? 62 + spd*0.12 : 60) * Math.PI/180;
+  cam.vp = mul(persp(fov, W/H, 0.5, 2200), lookAt(cam.eye, look, [0,1,0]));
+  cam.fx = Math.cos(cam.yaw); cam.fz = Math.sin(cam.yaw);
+  // dinamik listeler
+  lists.dyn.data = []; lists.dynAlpha.data = []; lists.dynAdd.data = [];
+  for (const c of cars) if (Math.hypot(c.x - cam.eye[0], c.y - cam.eye[2]) < 700) carParts(c, night);
+  if (!player.car) pedParts(night);
+  const tnow = now/1000;
+  if (S.target) { box(lists.dynAdd, S.target.x, 60, S.target.y, 0, 9, 120, 9, "#ffc828", 0.55, 6); box(lists.dynAdd, S.target.x, 0.09, S.target.y, 0, 30 + Math.sin(tnow*4)*3, 0.02, 30 + Math.sin(tnow*4)*3, "#ffc828", 0.9, 4); }
+  if (S.rush) { const pr = 1 + Math.sin(tnow*8)*0.12; box(lists.dynAdd, S.rush.x, 45, S.rush.y, 0, 4*pr, 90, 4*pr, "#3fd6ff", 0.6, 6); box(lists.dynAdd, S.rush.x, 0.1, S.rush.y, 0, 22*pr, 0.02, 22*pr, "#3fd6ff", 0.9, 4); }
+  if (S.drop) { const dc = S.drop.def.color, pulse = 1 + Math.sin(tnow*5)*0.15; box(lists.dynAdd, S.drop.x, 150, S.drop.y, 0, 5*pulse, 300, 5*pulse, dc, 0.6, 6); box(lists.dynAdd, S.drop.x, 3, S.drop.y, tnow, 6, 6, 6, dc, 0.9, 6); }
+  upload(lists.dyn, gl.DYNAMIC_DRAW); upload(lists.dynAlpha, gl.DYNAMIC_DRAW); upload(lists.dynAdd, gl.DYNAMIC_DRAW);
+  // ciz
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(hor[0], hor[1], hor[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(SKY);
+  gl.uniform3fv(SU.uZen, zen); gl.uniform3fv(SU.uHor, hor); gl.uniform1f(SU.uNight, night);
+  gl.uniform1f(SU.uPitch, -0.25); gl.bindVertexArray(skyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.useProgram(PROG);
+  gl.uniformMatrix4fv(U.uVP, false, cam.vp);
+  gl.uniform3fv(U.uSun, sun); gl.uniform3fv(U.uSunCol, sunCol); gl.uniform3fv(U.uSky, sky); gl.uniform3fv(U.uGround, ground);
+  gl.uniform3fv(U.uFog, hor); gl.uniform3fv(U.uCam, cam.eye); gl.uniform1f(U.uFogD, 1/(night > 0.5 ? 520 : 760)); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uTime, tnow);
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  drawList(lists.static); drawList(lists.dyn);
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); drawList(lists.dynAlpha);
+  gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.CULL_FACE); drawList(lists.staticAdd); drawList(lists.dynAdd);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  // ust katman: tabelalar + hedef oku
+  octx.setTransform(DPR,0,0,DPR,0,0); octx.clearRect(0, 0, W, H);
+  octx.textAlign = "center"; octx.textBaseline = "middle";
+  for (const id in LM) { const l = LM[id]; const sol = solids.find(s => s.title === l.title); const hh = sol ? sol.height + 12 : 26;
+    const q = project(l.x, hh, id === "hapis" ? l.y : l.y - 20); if (!q || q.w > 520) continue;
+    const fs = Math.max(11, Math.min(22, 2600/q.w)); octx.font = `900 ${fs}px system-ui,sans-serif`; const tw = octx.measureText(l.title).width + 16;
+    octx.globalAlpha = Math.min(1, (520 - q.w)/120); octx.fillStyle = "rgba(14,15,20,.82)"; octx.beginPath(); octx.roundRect ? octx.roundRect(q.x - tw/2, q.y - fs*0.8, tw, fs*1.6, 6) : octx.rect(q.x - tw/2, q.y - fs*0.8, tw, fs*1.6); octx.fill();
+    octx.fillStyle = l.color; octx.fillText(l.title, q.x, q.y + 1); octx.globalAlpha = 1; }
+  if (S.target) {
+    const dd = Math.hypot(S.target.x - p.x, S.target.y - p.y), label = T(S.targetKey) + " • " + Math.floor(dd) + " m";
+    let q = project(S.target.x, 14, S.target.y); const off = !q || q.x < 30 || q.x > W - 30 || q.y < 60 || q.y > H - 40;
+    octx.font = "900 14px system-ui,sans-serif"; const tw = octx.measureText(label).width + 16;
+    if (off) {
+      const rel = Math.atan2(S.target.y - p.y, S.target.x - p.x) - cam.yaw; const ang = rel - Math.PI/2;
+      const ex = W/2 + Math.cos(ang)*(Math.min(W,H)/2 - 60), ey = H/2 + Math.sin(ang)*(Math.min(W,H)/2 - 60);
+      octx.save(); octx.translate(ex, ey); octx.rotate(ang); octx.fillStyle = "#ffc828"; octx.beginPath(); octx.moveTo(18,0); octx.lineTo(-9,-12); octx.lineTo(-9,12); octx.closePath(); octx.fill(); octx.restore();
+      q = {x:ex, y:ey + 26};
+    }
+    octx.fillStyle = "rgba(14,15,20,.85)"; octx.fillRect(q.x - tw/2, q.y - 11, tw, 22); octx.fillStyle = "#ffc828"; octx.fillText(label, q.x, q.y + 1);
+  }
+  if (S.rush) {
+    const dd = Math.hypot(S.rush.x - p.x, S.rush.y - p.y), label = "⏱ " + Math.floor(dd) + " m";
+    let q = project(S.rush.x, 12, S.rush.y); const off = !q || q.x < 30 || q.x > W - 30 || q.y < 60 || q.y > H - 40;
+    if (off) { const rel = Math.atan2(S.rush.y - p.y, S.rush.x - p.x) - cam.yaw, ang = rel - Math.PI/2;
+      const ex = W/2 + Math.cos(ang)*(Math.min(W,H)/2 - 70), ey = H/2 + Math.sin(ang)*(Math.min(W,H)/2 - 70);
+      octx.save(); octx.translate(ex, ey); octx.rotate(ang); octx.fillStyle = "#3fd6ff"; octx.beginPath(); octx.moveTo(18,0); octx.lineTo(-9,-12); octx.lineTo(-9,12); octx.closePath(); octx.fill(); octx.restore(); q = {x:ex, y:ey + 26}; }
+    octx.font = "900 15px system-ui,sans-serif"; const tw = octx.measureText(label).width + 16;
+    octx.fillStyle = "rgba(14,15,20,.85)"; octx.fillRect(q.x - tw/2, q.y - 11, tw, 22); octx.fillStyle = "#3fd6ff"; octx.fillText(label, q.x, q.y + 1);
+  }
+  if (S.drop) {
+    const dd = Math.hypot(S.drop.x - p.x, S.drop.y - p.y), label = "⭐ " + S.drop.def.name + " • " + Math.floor(dd) + " m";
+    const q = project(S.drop.x, 20, S.drop.y);
+    if (q && q.x > 0 && q.x < W && q.y > 40 && q.y < H) { octx.font = "900 15px system-ui,sans-serif"; const tw = octx.measureText(label).width + 18;
+      octx.fillStyle = "rgba(14,15,20,.85)"; octx.fillRect(q.x - tw/2, q.y - 12, tw, 24); octx.fillStyle = S.drop.def.color; octx.fillText(label, q.x, q.y + 1); }
+  }
+  // minimap
+  mctx.drawImage(mapImg, 0, 0);
+  const dot = (x,y,c,r) => { mctx.fillStyle = c; mctx.beginPath(); mctx.arc(mtx(x), mtx(y), r, 0, 7); mctx.fill(); };
+  for (const id in LM) dot(LM[id].x, LM[id].y, LM[id].color, 4);
+  for (const c of cars) if (c.kind === "police") dot(c.x, c.y, Math.floor(now/250)%2 ? "#f33" : "#36f", 5);
+  if (ownCar) dot(ownCar.x, ownCar.y, "#ffc828", 4);
+  if (S.target) dot(S.target.x, S.target.y, "#fff", 6);
+  if (S.rush) dot(S.rush.x, S.rush.y, "#3fd6ff", 6);
+  if (S.drop) dot(S.drop.x, S.drop.y, Math.floor(now/300)%2 ? S.drop.def.color : "#fff", 7);
+  mctx.save(); mctx.translate(mtx(p.x), mtx(p.y)); mctx.rotate(heading); mctx.fillStyle = "#3cf"; mctx.beginPath(); mctx.moveTo(9,0); mctx.lineTo(-6,-6); mctx.lineTo(-6,6); mctx.closePath(); mctx.fill(); mctx.restore();
+}
+if (gl) { try { initGL(); buildStatic(); } catch(e) { console.error(e); } }
+
+// ============================================================ DONGU
+let last = performance.now(), saveT = 0;
+function step(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  if (S.playing) update(dt, now/1000);
+  render();
+  requestAnimationFrame(step);
+}
+function update(dt, t){
+  const inp = input(), panelOpen = $("panel").style.display === "flex";
+  S.clock = (S.clock + dt*24/600) % 24;
+  // oyuncu
+  if (S.jailUntil) {
+    const left = Math.ceil(S.jailUntil - t);
+    $("jail").style.display = "block"; $("jail").textContent = T("jail", Math.max(0,left));
+    if (t >= S.jailUntil) { S.jailUntil = 0; $("jail").style.display = "none"; CG.midgame(() => { player.x = SPAWN.x; player.y = SPAWN.y; note("released","info"); }); }
+  }
+  if (player.car) {
+    const c = player.car;
+    if (!panelOpen) driveCar(c, -inp.iy, inp.ix, inp.brake, dt); else driveCar(c, 0, 0, true, dt);
+    player.x = c.x; player.y = c.y;
+  } else if (!panelOpen) {
+    const sp = 15, m = Math.hypot(inp.ix, inp.iy); player.moving = m > 0.1;
+    if (player.moving) {
+      const k = Math.min(1, m), fx = Math.cos(cam.yaw), fz = Math.sin(cam.yaw);
+      const mx = fx*(-inp.iy) - fz*inp.ix, mz = fz*(-inp.iy) + fx*inp.ix, ml = Math.hypot(mx, mz) || 1;
+      player.a = Math.atan2(mz, mx); player.x += mx/ml*sp*k*dt; player.y += mz/ml*sp*k*dt; pushOut(player, player.r);
+    }
+  } else player.moving = false;
+  if (player.car) player.moving = false;
+  // diger araclar
+  for (const c of cars) { if (c === player.car) continue;
+    if (c.kind === "npc") npcTick(c, dt);
+    else if (c.kind === "police") policeTick(c, dt);
+    else if (Math.abs(c.speed) > 0.1) driveCar(c, 0, 0, true, dt); }
+  // arac-arac ve arac-yaya carpisma
+  for (let i = 0; i < cars.length; i++) for (let j = i+1; j < cars.length; j++) {
+    const a = cars[i], b = cars[j], dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy), min = (a.w+b.w)/2 + 1.5;
+    if (d > 0 && d < min) { const p = (min-d)/2; a.x -= dx/d*p; a.y -= dy/d*p; b.x += dx/d*p; b.y += dy/d*p; a.speed *= 0.6; b.speed *= 0.6; }
+  }
+  if (!player.car) for (const c of cars) { const dx = player.x-c.x, dy = player.y-c.y, d = Math.hypot(dx,dy), min = c.w/2 + 2; if (d > 0 && d < min) { player.x = c.x + dx/d*min; player.y = c.y + dy/d*min; pushOut(player, player.r); } }
+  const p = pos();
+  // ipucu
+  const k = nearKiosk(); const hint = $("hint");
+  if (!panelOpen && !S.jailUntil && k) { hint.style.display = "block"; hint.innerHTML = "<b>E</b>" + escapeHtml(T(LM[k].key)); }
+  else if (!panelOpen && !S.jailUntil && !player.car && cars.some(c => c.kind !== "police" && Math.hypot(c.x-player.x, c.y-player.y) < 11)) { hint.style.display = "block"; hint.innerHTML = "<b>E</b>" + escapeHtml(T("pa_car")); }
+  else hint.style.display = "none";
+  robTick(dt, inp.hold && !panelOpen);
+  // is varisi
+  if (S.job && S.target && Math.hypot(p.x-S.target.x, p.y-S.target.y) < 14) {
+    if (JOBS[S.job].car && !player.car) { if (!S.warnT || t - S.warnT > 4) { S.warnT = t; note("needCarArrive","warn"); } }
+    else completeLeg();
+  }
+  // aranma + polis
+  const police = cars.filter(c => c.kind === "police");
+  if (S.wanted > 0) {
+    const want = Math.min(4, S.wanted);
+    if (police.length < want && (!S.lastPolice || t - S.lastPolice > 3)) { S.lastPolice = t; spawnPolice(); }
+    const close = police.some(c => Math.hypot(c.x-p.x, c.y-p.y) < 150);
+    S.wantedT = close ? 0 : S.wantedT + dt;
+    if (S.wantedT > CFG.decay) { setWanted(S.wanted - 1); if (S.wanted === 0) note("wantedClear","info"); else note("escaped","info"); }
+    const mySpeed = player.car ? Math.abs(player.car.speed) : 0;
+    const near = police.some(c => Math.hypot(c.x-p.x, c.y-p.y) < (player.car ? 11 : 9));
+    S.bust = near && mySpeed < 9 ? S.bust + dt : Math.max(0, S.bust - dt);
+    if (S.bust > 1.4) { S.bust = 0; bust(); }
+  } else if (police.length) { for (const c of police) removeCar(c); }
+  // gelir, piyasa, kayit
+  if (t - S.lastIncome >= 60) { if (S.lastIncome) { let sum = 0; for (const pr of PROPS) if (save.props[pr.id]) sum += pr.income; if (sum > 0) addMoney(sum, "r_prop"); } S.lastIncome = t; }
+  if (t - S.lastMarket >= CFG.marketEvery) { if (S.lastMarket) { for (const c of CARS) { S.marketPrev[c.id] = S.market[c.id]; if (c.price > 0) S.market[c.id] = Math.round((0.8 + Math.random()*0.45)*100)/100; } note("marketChanged","info"); refreshPanel(); } S.lastMarket = t; }
+  // hizli kontrol noktasi (hiper-casual dongu)
+  const rushOk = !S.job && !S.wanted && !S.jailUntil && !!player.car;
+  if (!S.rushNext) S.rushNext = t + RUSH.start;
+  if (!S.rush && rushOk && t >= S.rushNext) {
+    let best = null;
+    for (let k = 0; k < 20; k++) { const cx = roadC(Math.floor(Math.random()*(N+1))), cy = roadC(Math.floor(Math.random()*(N+1))); const dd = Math.hypot(cx-p.x, cy-p.y); if (dd > 150 && dd < 340) { best = {x:cx, y:cy, d:dd}; break; } }
+    if (best) { S.rush = {x:best.x, y:best.y, until: t + RUSH.baseTime + best.d*RUSH.perUnit}; if (!S.rushIntro) { S.rushIntro = 1; note("rushStart","info"); } }
+  }
+  if (S.rush) {
+    if (Math.hypot(p.x - S.rush.x, p.y - S.rush.y) < 14) {
+      S.rushStreak = (S.rushStreak||0) + 1; const amt = RUSH.reward * S.rushStreak;
+      save.money += amt; addXP(5); toast(T("rushOk", fmt(amt), S.rushStreak), "money"); hud();
+      S.rush = null; S.rushNext = t + 0.6;
+    } else if (t >= S.rush.until || !rushOk) {
+      if (t >= S.rush.until) note("rushFail","warn");
+      S.rush = null; S.rushStreak = 0; S.rushNext = t + RUSH.cooldown;
+    }
+  }
+  $("hRush").textContent = S.rush ? "⏱ " + Math.max(0, Math.ceil(S.rush.until - t)) + "s  🔥x" + ((S.rushStreak||0)+1) : (S.rushStreak ? "🔥x" + S.rushStreak : "");
+  // efsane araba dususu
+  if (!S.nextDrop) S.nextDrop = t + RARE.first;
+  if (!S.drop && t >= S.nextDrop) {
+    const rares = CARS.filter(c => c.rare), def = rares[Math.floor(Math.random()*rares.length)];
+    S.drop = {def, x: roadC(Math.floor(Math.random()*(N+1))), y: roadC(Math.floor(Math.random()*(N+1))), until: t + RARE.life};
+    note("rareDrop", "level", def.name);
+  }
+  if (S.drop) {
+    if (Math.hypot(p.x - S.drop.x, p.y - S.drop.y) < 10 && !S.jailUntil) {
+      const def = S.drop.def; S.drop = null; S.nextDrop = t + (isWeekend() ? RARE.weekendEvery : RARE.every);
+      if (save.cars[def.id]) addMoney(RARE.dupMoney, "r_rareDup", def.name);
+      else { save.cars[def.id] = true; addXP(50); toast(T("rareYou", def.name), "level"); writeSave(); }
+    } else if (t >= S.drop.until) { S.drop = null; S.nextDrop = t + (isWeekend() ? RARE.weekendEvery : RARE.every); note("rareGone", "info"); }
+  }
+  saveT += dt; if (saveT > 10) { saveT = 0; writeSave(); }
+  // hiz gostergesi
+  const so = $("speedo"); if (player.car) { so.style.display = "block"; so.textContent = Math.floor(Math.abs(player.car.speed)*2.2) + " " + T("kmh"); } else so.style.display = "none";
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+addEventListener("pagehide", writeSave);
+document.addEventListener("visibilitychange", () => { if (document.hidden) { writeSave(); CG.stop(); } else if (S.playing) CG.start(); });
+
+// ============================================================ BASLAT
+const sl = $("sLang");
+for (const l of L10N.langs) { const o = document.createElement("option"); o.value = l.code; o.textContent = "🌐 " + l.name; if (l.code === lang) o.selected = true; sl.appendChild(o); }
+sl.onchange = () => { lang = sl.value; save.lang = lang; writeSave(); relabel(); };
+relabel();
+spawnTraffic();
+function startGame(){
+  if (S.playing) return;
+  $("start").style.display = "none"; S.playing = true; CG.start();
+  const day = Math.floor(Date.now()/86400000);
+  note("welcome","level");
+  if (save.lastDay !== day) { save.lastDay = day; addMoney(CFG.daily, "daily"); }
+  if (lastSeenAtLoad > 0) {
+    const mins = Math.floor(Math.min(Date.now() - lastSeenAtLoad, OFFLINE.maxHours*3600000) / 60000);
+    let sum = 0; for (const pr of PROPS) if (save.props[pr.id]) sum += pr.income;
+    const amt = Math.floor(sum * mins * OFFLINE.ratio); if (amt > 0) setTimeout(() => addMoney(amt, "r_offline"), 900);
+  }
+  if (isWeekend()) setTimeout(() => note("weekendOn","level"), 2200);
+  if (!isTouch) setTimeout(() => note("web_help","info"), 1500);
+  // oyuncuyu dogrudan kendi arabasinda baslat
+  const best = [...CARS].filter(c => save.cars[c.id]).sort((a,b) => b.max - a.max)[0] || carDef("kivilcim");
+  const ri = nearestRoadIdx(SPAWN.x), bj = Math.max(0, Math.min(N-1, Math.floor((SPAWN.y + EXT/2) / CELL)));
+  ownCar = makeCar(best, roadC(ri) + 6, blockC(bj), Math.PI/2, "own");
+  enterCar(ownCar); player.x = ownCar.x; player.y = ownCar.y; cam.yaw = ownCar.a;
+}
+$("sPlay").onclick = startGame;
+$("start").style.display = "none";
+setTimeout(startGame, 0);
+window.__SD = {S, save, player, cars, LM, T, keys, makeCar, carDef, POLICE_DEF, roadC, blockC};
+requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
