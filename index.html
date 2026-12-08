@@ -16,7 +16,11 @@ canvas#ov{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .hud .xp i{display:block;height:100%;width:0;background:#ffc828}
 .hud .stars{font-size:20px;letter-spacing:2px;color:#666}
 .hud .stars.on{color:#ff4040;text-shadow:0 0 6px #f00}.hud .stars.hide{color:#ffb0b0;animation:sblink .7s infinite}@keyframes sblink{50%{opacity:.35}}
-.hud .job{font-size:13px;color:#ffc828;font-weight:700}
+.hud .job{font-size:13px;color:#ffc828;font-weight:700}.hud .story{font-size:12px;color:#ffe6a0;font-weight:700;max-width:330px;margin-top:3px}
+#dlg{display:none;position:fixed;left:50%;bottom:110px;transform:translateX(-50%);width:min(640px,92vw);background:rgba(12,14,22,.92);border:2px solid #ffc828;border-radius:14px;padding:12px 16px;z-index:40;color:#fff;font-family:inherit}
+#dlgWho{color:#ffc828;font-weight:800;font-size:15px;margin-bottom:4px}#dlgTxt{font-size:16px;line-height:1.35}#dlgCh{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}#dlgCh .btn{min-width:56px}
+#chCard{display:none;position:fixed;left:0;right:0;top:32%;text-align:center;z-index:45;pointer-events:none;color:#fff;font-weight:900;font-size:clamp(24px,5vw,52px);text-shadow:0 4px 18px #000;animation:chIn 3.8s ease both}#chCard small{display:block;font-size:.45em;color:#ffc828;letter-spacing:4px;margin-top:6px}
+@keyframes chIn{0%{opacity:0;transform:scale(1.15)}12%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 .hud .loot{font-size:13px;color:#ff8c28;font-weight:700}
 .hud .rush{font-size:15px;color:#3fd6ff;font-weight:900}
 .hud .goal{font-size:13px;font-weight:700;margin-top:4px;color:#fff}
@@ -79,11 +83,11 @@ body.is-touch .prog{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 130px)}
 </head>
 <body>
 <canvas id="game"></canvas><canvas id="ov"></canvas>
-<div class="hud"><div class="money" id="hMoney"></div><div class="lvl" id="hLvl"></div><div class="xp"><i id="hXp"></i></div><div class="stars" id="hStars">☆☆☆☆☆</div><div class="job" id="hJob"></div><div class="loot" id="hLoot"></div><div class="rush" id="hRush"></div><div class="goal" id="hGoal"></div><div class="gbar"><i id="hGoalBar"></i></div></div>
+<div class="hud"><div class="money" id="hMoney"></div><div class="lvl" id="hLvl"></div><div class="xp"><i id="hXp"></i></div><div class="stars" id="hStars">☆☆☆☆☆</div><div class="job" id="hJob"></div><div class="loot" id="hLoot"></div><div class="rush" id="hRush"></div><div class="story" id="hStory"></div><div class="goal" id="hGoal"></div><div class="gbar"><i id="hGoalBar"></i></div></div>
 <div class="menu" id="menu"></div>
 <canvas class="minimap" id="mini" width="300" height="300"></canvas>
 <div class="toasts" id="toasts"></div>
-<div class="hint" id="hint"></div>
+<div class="hint" id="hint"></div><div id="dlg"><div id="dlgWho"></div><div id="dlgTxt"></div><div id="dlgCh"></div></div><div id="chCard"></div><div id="fade" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:60"></div>
 <div class="tut" id="tut"><div class="tt" id="tutText"></div><div id="tutVis"></div></div><button class="tskip" id="tutSkip"></button>
 <div class="prog" id="prog"><i></i></div>
 <div class="speedo" id="speedo"></div>
@@ -132,6 +136,33 @@ const EXTRA = {
   swapSeen:{en:"Can't switch while police are watching!",tr:"Polis izlerken geçiş yapamazsın!",es:"¡No puedes cambiar mientras la policía mira!",pt:"Não dá para trocar com a polícia olhando!",de:"Kein Wechsel, solange die Polizei zusieht!",fr:"Impossible de changer sous les yeux de la police !",id:"Tak bisa ganti saat polisi melihat!",it:"Non puoi cambiare mentre la polizia guarda!"},
   swapWait:{en:"Switch ready in {1} s",tr:"{1} sn sonra geçiş yapabilirsin",es:"Cambio en {1} s",pt:"Troca em {1} s",de:"Wechsel in {1} s",fr:"Changement dans {1} s",id:"Ganti dalam {1} dtk",it:"Cambio tra {1} s"},
   hidingTag:{en:"HIDING",tr:"SAKLANIYOR",es:"ESCONDIDO",pt:"ESCONDIDO",de:"VERSTECKT",fr:"CACHÉ",id:"SEMBUNYI",it:"NASCOSTO"},
+  mk_story:{en:"Mission",tr:"Görev"},
+  r_story:{en:"mission",tr:"görev"},
+  trustUp:{en:"🤝 Trust +{1}",tr:"🤝 Güven +{1}"},
+  trustDown:{en:"💔 Trust -{1}",tr:"💔 Güven -{1}"},
+  missionPassed:{en:"✅ MISSION PASSED: {1}",tr:"✅ GÖREV TAMAM: {1}"},
+  hacked:{en:"📡 Camera hacked {1}/{2}",tr:"📡 Kamera hacklendi {1}/{2}"},
+  raceFail:{en:"⏱ Time's up! Try again.",tr:"⏱ Süre doldu! Tekrar dene."},
+  unitAlert:{en:"🚨 The police are onto you!",tr:"🚨 Polis peşinde!"},
+  trust:{en:"Trust",tr:"Güven"},
+  storyEnd:{en:"Story complete • Trust {1}/100",tr:"Hikaye bitti • Güven {1}/100"},
+  filmed:{en:"📱 Someone filmed you! The video went viral.",tr:"📱 Biri seni kaydetti! Video sosyal medyada yayıldı."},
+  hidden:{en:"🗑 Hiding in the dumpster... (E to get out)",tr:"🗑 Konteynerde saklanıyorsun... (çıkmak için E)"},
+  unhide:{en:"You got out of hiding",tr:"Saklandığın yerden çıktın"},
+  safeSaved:{en:"🏠 Safehouse: progress saved, you're safe",tr:"🏠 Sığınak: oyun kaydedildi, güvendesin"},
+  rideOnFoot:{en:"Get out of the car to call a ride",tr:"Taksi çağırmak için arabadan in"},
+  rideComing:{en:"📱 Yolla: driver arrives in {1} s – stay out of sight",tr:"📱 Yolla: şoför {1} sn içinde geliyor – görünme"},
+  rideDone:{en:"🚕 You slipped away like a normal passenger",tr:"🚕 Sıradan bir yolcu gibi uzaklaştın"},
+  carWrecked:{en:"🔥 Your car is badly damaged! Fix it at the paint shop or safehouse",tr:"🔥 Araban ağır hasarlı! Boya atölyesinde ya da sığınakta tamir et"},
+  partnerIn:{en:"🤝 {1} jumped in – they'll shoot at police cars",tr:"🤝 {1} arabaya bindi – polis araçlarına ateş edecek"},
+  partnerOut:{en:"{1} got out",tr:"{1} arabadan indi"},
+  partnerCar:{en:"Get in a car first",tr:"Önce bir arabaya bin"},
+  partnerFar:{en:"{1} is too far away",tr:"{1} çok uzakta"},
+  regionIn:{en:"📍 {1}",tr:"📍 {1}"},
+  pa_siginak:{en:"Safehouse: save & lie low",tr:"Sığınak: kaydet ve saklan"},
+  hideHint:{en:"Hide in dumpster",tr:"Konteynere saklan"},
+  btn_ride:{en:"📱 Ride (400 ₺)",tr:"📱 Taksi (400 ₺)"},
+  btn_partner:{en:"🤝 Partner",tr:"🤝 Ortak"},
   shots:{en:"🔫 Shots fired!",tr:"🔫 Ateş açıldı!",es:"🔫 ¡Disparos!",pt:"🔫 Tiros disparados!",de:"🔫 Schüsse gefallen!",fr:"🔫 Coups de feu !",id:"🔫 Tembakan!",it:"🔫 Colpi sparati!"},
   copDown:{en:"🚓 Police car disabled!",tr:"🚓 Polis aracı devre dışı!",es:"🚓 ¡Patrulla inutilizada!",pt:"🚓 Viatura desativada!",de:"🚓 Streifenwagen ausgeschaltet!",fr:"🚓 Voiture de police neutralisée !",id:"🚓 Mobil polisi lumpuh!",it:"🚓 Volante fuori uso!"},
   reloading:{en:"RELOADING",tr:"ŞARJÖR DEĞİŞİYOR",es:"RECARGANDO",pt:"RECARREGANDO",de:"NACHLADEN",fr:"RECHARGE",id:"ISI ULANG",it:"RICARICA"},
@@ -144,7 +175,7 @@ const EXTRA = {
   rushOk:{en:"⏱ Checkpoint! +{1}  🔥x{2}",tr:"⏱ Kontrol noktası! +{1}  🔥x{2}",es:"⏱ ¡Punto de control! +{1}  🔥x{2}",pt:"⏱ Checkpoint! +{1}  🔥x{2}",de:"⏱ Checkpoint! +{1}  🔥x{2}",fr:"⏱ Checkpoint ! +{1}  🔥x{2}",id:"⏱ Checkpoint! +{1}  🔥x{2}",it:"⏱ Checkpoint! +{1}  🔥x{2}"},
   rushFail:{en:"⏱ Time's up! Streak lost",tr:"⏱ Süre doldu! Seri bitti",es:"⏱ ¡Se acabó el tiempo! Racha perdida",pt:"⏱ Acabou o tempo! Sequência perdida",de:"⏱ Zeit abgelaufen! Serie verloren",fr:"⏱ Temps écoulé ! Série perdue",id:"⏱ Waktu habis! Streak hilang",it:"⏱ Tempo scaduto! Serie persa"},
   rushStart:{en:"⏱ Drive to the blue light before time runs out!",tr:"⏱ Süre bitmeden mavi ışığa sür!",es:"⏱ ¡Conduce a la luz azul antes de que acabe el tiempo!",pt:"⏱ Dirija até a luz azul antes do tempo acabar!",de:"⏱ Fahr zum blauen Licht, bevor die Zeit abläuft!",fr:"⏱ Fonce vers la lumière bleue avant la fin du temps !",id:"⏱ Menyetir ke cahaya biru sebelum waktu habis!",it:"⏱ Guida verso la luce blu prima che scada il tempo!"},
-  web_help:{en:"WASD: walk & drive • Space: jump / handbrake • Shift: sprint / nitro • F/Click: shoot (also from car) • R: reload • X: switch weapon • T: trunk • C: switch character • E: interact",tr:"WASD: yürü ve sür • Boşluk: zıpla / el freni • Shift: koş / nitro • F/Tık: ateş (araçtan da) • R: şarjör • X: silah değiştir • T: bagaj • C: karakter değiştir • E: etkileşim",es:"WASD: caminar y conducir • Espacio: saltar / freno • Shift: correr / nitro • F/Clic: disparar (también desde el coche) • R: recargar • X: cambiar arma • T: maletero • C: cambiar personaje • E: interactuar",pt:"WASD: andar e dirigir • Espaço: pular / freio • Shift: correr / nitro • F/Clique: atirar (também do carro) • R: recarregar • X: trocar arma • T: porta-malas • C: trocar personagem • E: interagir",de:"WASD: laufen & fahren • Leertaste: springen / Handbremse • Shift: sprinten / Nitro • F/Klick: schießen (auch aus dem Auto) • R: nachladen • X: Waffe wechseln • T: Kofferraum • C: Figur wechseln • E: interagieren",fr:"ZQSD : marcher et conduire • Espace : sauter / frein • Maj : sprint / nitro • F/Clic : tirer (aussi en voiture) • R : recharger • X : changer d'arme • T : coffre • C : changer de perso • E : interagir",id:"WASD: jalan & menyetir • Spasi: lompat / rem • Shift: lari / nitro • F/Klik: tembak (juga dari mobil) • R: isi ulang • X: ganti senjata • T: bagasi • C: ganti karakter • E: interaksi",it:"WASD: cammina e guida • Spazio: salta / freno • Shift: scatto / nitro • F/Clic: spara (anche dall'auto) • R: ricarica • X: cambia arma • T: bagagliaio • C: cambia personaggio • E: interagisci"},
+  web_help:{en:"WASD: walk & drive • Space: jump / handbrake • Shift: sprint / nitro • F/Click: shoot (also from car) • R: reload • X: switch weapon • T: trunk • C: switch character • G: partner rides along • Y: ride app escape • E: interact / hide",tr:"WASD: yürü ve sür • Boşluk: zıpla / el freni • Shift: koş / nitro • F/Tık: ateş (araçtan da) • R: şarjör • X: silah değiştir • T: bagaj • C: karakter değiştir • G: ortak arabaya biner • Y: taksi ile kaç • E: etkileşim / saklan",es:"WASD: caminar y conducir • Espacio: saltar / freno • Shift: correr / nitro • F/Clic: disparar (también desde el coche) • R: recargar • X: cambiar arma • T: maletero • C: cambiar personaje • E: interactuar",pt:"WASD: andar e dirigir • Espaço: pular / freio • Shift: correr / nitro • F/Clique: atirar (também do carro) • R: recarregar • X: trocar arma • T: porta-malas • C: trocar personagem • E: interagir",de:"WASD: laufen & fahren • Leertaste: springen / Handbremse • Shift: sprinten / Nitro • F/Klick: schießen (auch aus dem Auto) • R: nachladen • X: Waffe wechseln • T: Kofferraum • C: Figur wechseln • E: interagieren",fr:"ZQSD : marcher et conduire • Espace : sauter / frein • Maj : sprint / nitro • F/Clic : tirer (aussi en voiture) • R : recharger • X : changer d'arme • T : coffre • C : changer de perso • E : interagir",id:"WASD: jalan & menyetir • Spasi: lompat / rem • Shift: lari / nitro • F/Klik: tembak (juga dari mobil) • R: isi ulang • X: ganti senjata • T: bagasi • C: ganti karakter • E: interaksi",it:"WASD: cammina e guida • Spazio: salta / freno • Shift: scatto / nitro • F/Clic: spara (anche dall'auto) • R: ricarica • X: cambia arma • T: bagagliaio • C: cambia personaggio • E: interagisci"},
   ad_reward:{en:"📺 Watch an ad: +{1}",tr:"📺 Reklam izle: +{1}",es:"📺 Ver un anuncio: +{1}",pt:"📺 Assistir anúncio: +{1}",de:"📺 Werbung ansehen: +{1}",fr:"📺 Regarder une pub : +{1}",id:"📺 Tonton iklan: +{1}",it:"📺 Guarda un annuncio: +{1}"},
 };
 let lang = "en";
@@ -223,6 +254,7 @@ const LMDEF = {
   "1_4":{id:"giyim",title:"👕 CLOTHES",color:"#3fd6c0"},
   "0_3":{id:"market1",title:"🏪 MARKET",color:"#ffa040"},
   "5_5":{id:"market2",title:"🏪 MARKET",color:"#ffa040"},
+  "2_5":{id:"siginak",title:"🏠 SAFEHOUSE",color:"#9fd65a"},
   "2_2":{id:"meydan"},"0_0":{id:"hapis"},
 };
 let SPAWN = {x:0,y:0}, JAIL = {x:0,y:0};
@@ -330,7 +362,7 @@ function hud(){
   $("hXp").style.width = ((save.xp % CFG.xpLvl) / CFG.xpLvl * 100) + "%";
   const st = $("hStars"); st.textContent = S.wanted > 0 ? "★".repeat(S.wanted) + "☆".repeat(5-S.wanted) + (S.spotted ? "" : "  " + T("hidingTag")) : "☆☆☆☆☆";
   st.className = "stars" + (S.wanted > 0 ? (S.spotted ? " on" : " hide") : "");
-  $("hJob").textContent = S.job ? T("shift", T("job_" + S.job)) : "";
+  $("hJob").textContent = (S.region ? "📍 " + STX(REGIONS[S.region]) + "   " : "") + (S.job ? T("shift", T("job_" + S.job)) : ""); storyHud();
   $("hLoot").textContent = S.loot > 0 ? T("loot", fmt(S.loot)) : "";
   const qb = document.querySelector('[data-k="btn_quit"]'); if (qb) qb.style.display = S.job ? "" : "none";
   const next = CARS.filter(c => !c.rare && c.price > 0 && !save.cars[c.id]).sort((a,b) => a.price - b.price)[0];
@@ -340,6 +372,8 @@ function hud(){
 const MENU = [
   ["btn_garage","b-blue",() => showGarage()],
   ["btn_shop","b-gold",() => showShop()],
+  ["btn_ride","b-gray",() => rideApp()],
+  ["btn_partner","b-gray",() => callPartner()],
   ["btn_quit","b-gray",() => stopJob(true)],
   ["btn_lang","b-gray",() => showLang()],
   ["btn_sound","b-gray",() => SND.toggle()],
@@ -431,7 +465,7 @@ function spawnOwn(def){
 }
 function enterCar(c){
   if (c.kind === "police" || c.kind === "wreck") return;
-  if (c.kind !== "own" && c.kind !== "stolen") { if (witnessed()) { setWanted(Math.max(S.wanted, 1), "carTheft"); S.seen = {x:c.x, y:c.y}; } else note("noWitness","info"); c.kind = "stolen"; }
+  if (c.kind !== "own" && c.kind !== "stolen") { if (witnessed()) { setWanted(Math.max(S.wanted, 1), "carTheft"); S.seen = {x:c.x, y:c.y}; } else note("noWitness","info"); c.kind = "stolen"; (S.ev = S.ev || {}).steal = true; }
   player.car = c; c.speed = 0;
 }
 function exitCar(){
@@ -471,6 +505,7 @@ function completeLeg(){
 }
 function interact(){
   if (S.jailUntil) return;
+  if (!player.car && toggleHide()) return;
   if (S.panel || $("panel").style.display === "flex") return;
   const k = nearKiosk();
   if (k) {
@@ -481,10 +516,11 @@ function interact(){
       case "kurye": return startJob("kurye");
       case "depo":
         if (S.loot <= 0) return note("noLoot","warn");
-        save.stats.rob++; const amt = S.loot; S.loot = 0; S.target = null; addMoney(amt, "r_loot"); note("stillWanted","crime"); return;
+        save.stats.rob++; const amt = S.loot; S.loot = 0; S.target = null; addMoney(amt, "r_loot"); note("stillWanted","crime"); (S.ev = S.ev || {}).depot = true; return;
       case "banka": case "market1": case "market2": return; // basili tutma ile
       case "boya": return paintCar();
       case "giyim": return changeClothes();
+      case "siginak": return safehouse();
     }
   }
   if (player.car) return exitCar();
@@ -602,6 +638,7 @@ function npcTick(c, dt){
   if (c.stuck > 3) { c.wp = null; c.a += Math.PI; c.stuck = 0; }
 }
 function canSee(c, p){
+  if (S.hidden) return false;
   const d = Math.hypot(p.x-c.x, p.y-c.y); if (d > 125) return false;
   const n = Math.ceil(d/6); for (let i = 1; i < n; i++) { const k = i/n; if (insideSolid(c.x + (p.x-c.x)*k, c.y + (p.y-c.y)*k, 3)) return false; }
   return true;
@@ -639,9 +676,364 @@ function spawnPolice(){
   }
 }
 
+// ============================================================ HIKAYE MODU (5 bolum, 15 gorev, guven ve 3 son) — tamamen ozgun
+const STX = o => (lang === "tr" ? o.tr : o.en);
+const PEOPLE = {D:"Deniz", K:"Kaan", R:"Reşat Usta", B:"Bora Kaplan", F:"Selin 'Fare'", A:"Komiser Ateş"};
+const CHAPTERS = [
+  {tr:"BÖLÜM 1 — Yeni Başlangıç", en:"CHAPTER 1 — Fresh Start", rtr:"Liman Mahallesi", ren:"Harbor District"},
+  {tr:"BÖLÜM 2 — Eski Defterler", en:"CHAPTER 2 — Old Debts", rtr:"Sanayi Bölgesi", ren:"Industrial Zone"},
+  {tr:"BÖLÜM 3 — Neon Geceler", en:"CHAPTER 3 — Neon Nights", rtr:"Şehir Merkezi", ren:"Downtown"},
+  {tr:"BÖLÜM 4 — Kara Kutu", en:"CHAPTER 4 — Black Box", rtr:"Kuzey Yakası", ren:"Uptown"},
+  {tr:"BÖLÜM 5 — Son Durak", en:"CHAPTER 5 — Last Stop", rtr:"Bütün Şehir", ren:"The Whole City"},
+];
+const L = (s, tr, en) => ({s, tr, en});
+const STORY = [
+  {ch:0, tr:"Kapıda", en:"At the Gate", reward:500,
+   intro:[L("K","Bugün Deniz çıkıyor. Arabayı al, hapishanenin önüne git.","Deniz gets out today. Take the car and drive to the jail gate.")],
+   steps:[{t:"goto", lm:"hapis", car:true, tr:"Hapishane kapısına arabayla git", en:"Drive to the jail gate"}],
+   outro:[L("D","Üç yıl... Şehir hiç değişmemiş.","Three years... The city hasn't changed a bit."), L("K","Biz değiştik ama.","We have, though.")],
+   choice:{s:"D", tr:"Bu sefer temiz kalacağız, değil mi?", en:"We're staying clean this time, right?", a:[{tr:"Söz veriyorum.", en:"I promise.", trust:10},{tr:"Önce borcu kapatmamız lazım.", en:"First we have to pay off the debt.", trust:0}]}},
+  {ch:0, tr:"Borç", en:"The Debt", reward:800,
+   intro:[L("R","Deniz! Hoş geldin. Kaan'ın bana borcu var, biliyorsun.","Deniz! Welcome back. Kaan owes me, you know."), L("R","Bana temiz bir araba getirin, ödeşelim.","Bring me a clean car and we're even.")],
+   steps:[{t:"goto", lm:"depo", tr:"Liman deposunda Reşat Usta'yla buluş", en:"Meet Reşat Usta at the harbor depot"},
+          {t:"steal", tr:"Sokaktan bir araba çal", en:"Steal a car off the street"},
+          {t:"goto", lm:"depo", car:true, tr:"Arabayı liman deposuna getir", en:"Bring the car to the harbor depot"}],
+   outro:[L("R","Fena değil. Ama asıl iş daha yeni başlıyor.","Not bad. But the real work is just starting.")]},
+  {ch:0, tr:"İlk İş", en:"First Job", reward:1000,
+   intro:[L("K","Bora'ya olan borç büyük. Küçükten başlayalım: bir market.","The debt to Bora is big. Let's start small: a corner store."), L("D","Kimse yaralanmayacak. Kasayı al, çık.","Nobody gets hurt. Take the register, get out.")],
+   steps:[{t:"market", tr:"Bir marketi soy (E basılı tut)", en:"Rob a store (hold E)"},
+          {t:"lose", tr:"Polisi atlat", en:"Lose the police"}],
+   outro:[L("K","Kalbim hâlâ küt küt atıyor.","My heart's still pounding."), L("D","Alışırsın. Maalesef.","You get used to it. Unfortunately.")]},
+  {ch:1, tr:"Yeni Renk", en:"New Coat", reward:800,
+   intro:[L("R","Çaldığınız araba her kamerada. Boyatın, yoksa yanarsınız.","That car is on every camera. Get it painted or you're done.")],
+   steps:[{t:"paint", tr:"Arabayı Boya Atölyesi'nde boyat", en:"Get the car painted at the Paint Shop"}],
+   outro:[L("D","Yeni renk, yeni plaka. Kimse tanımaz.","New paint, new plates. Nobody will know.")]},
+  {ch:1, tr:"Sokak Yarışı", en:"Street Race", reward:1500,
+   intro:[L("R","Sanayide gece yarışı var. Kazanırsanız Bora'nın adamları sizi fark eder.","There's a night race in the industrial zone. Win and Bora's people will notice you.")],
+   steps:[{t:"race", n:5, time:90, tr:"Mavi ışıklardan geç ve yarışı bitir", en:"Hit the blue lights and finish the race"}],
+   outro:[L("K","Kimse bizi yakalayamadı!","Nobody could catch us!"), L("R","Bora seni görmek istiyor, Deniz.","Bora wants to see you, Deniz.")]},
+  {ch:1, tr:"İki Taraf", en:"Two Sides", reward:1000,
+   intro:[L("K","Ben Reşat'la konuşurum, sen galeriye geç. Tek kişi dikkat çekmez.","I'll talk to Reşat, you head to the dealership. One person draws less attention.")],
+   steps:[{t:"swap", tr:"Karakter değiştir (C tuşu / 🔁)", en:"Switch character (C key / 🔁)"},
+          {t:"goto", lm:"galeri", tr:"Galeriye git", en:"Go to the dealership"}],
+   choice:{s:"R", tr:"Kaan'a söyleme, sana ayrı bir iş var. 2.000 ₺ şimdi, nakit.", en:"Don't tell Kaan. I've got a side job for you. 2,000 ₺ now, cash.", a:[{tr:"Kabul et (Kaan'dan sakla)", en:"Accept (hide it from Kaan)", trust:-15, money:2000},{tr:"Reddet ve Kaan'a anlat", en:"Refuse and tell Kaan", trust:10}]}},
+  {ch:2, tr:"Patron", en:"The Boss", reward:1200,
+   intro:[L("B","Demek ünlü Deniz sensin. Bana borçlusunuz, ama ben cömert biriyim.","So you're the famous Deniz. You owe me, but I'm a generous man.")],
+   steps:[{t:"goto", lm:"emlak", tr:"Merkezdeki Kaplan Kulesi'ne git", en:"Go to Kaplan Tower downtown"}],
+   outro:[L("B","Merkez Bankası. Bir iş, borç biter, üstüne pay alırsınız.","The Central Bank. One job, the debt is gone, and you get a cut."), L("D","Önce planı görmek istiyorum.","I want to see the plan first.")]},
+  {ch:2, tr:"Kamera Ağı", en:"Camera Grid", reward:1500,
+   intro:[L("F","Ben Selin, bana Fare derler. Banka çevresinde 3 kamera kutusu var.","I'm Selin, they call me Fare. There are 3 camera boxes around the bank."), L("F","Yaya git, her birinde E'yi basılı tut, gerisini bana bırak.","Go on foot, hold E at each one, leave the rest to me.")],
+   steps:[{t:"hack", n:3, tr:"Kamera kutularını hackle (yaya, E basılı tut)", en:"Hack the camera boxes (on foot, hold E)"}],
+   outro:[L("F","Kameralar artık bizim. Bir haftalık kayıt döngüsü.","The cameras are ours now. One week of looping footage.")]},
+  {ch:2, tr:"Kasa Provası", en:"Dry Run", reward:1200,
+   intro:[L("K","Kaçış yolunu iki kez sürelim. Hata payı yok.","Let's drive the escape route twice. No room for mistakes.")],
+   steps:[{t:"goto", lm:"banka", tr:"Bankanın önüne git", en:"Go to the bank"},
+          {t:"race", n:3, time:60, tr:"Kaçış rotasını süreyle dene", en:"Test the escape route against the clock"}],
+   outro:[L("K","60 saniyenin altında. Hazırız.","Under 60 seconds. We're ready.")]},
+  {ch:3, tr:"Takip", en:"Tailed", reward:1500,
+   intro:[L("A","Komiser Ateş konuşuyor. Deniz, şartlı tahliyedesin. Seni izliyoruz.","This is Inspector Ateş. Deniz, you're on parole. We're watching you."), L("D","Bizi buldular! Kaybolmamız lazım.","They found us! We need to disappear.")],
+   steps:[{t:"lose", w:3, tr:"Özel Birim'i atlat", en:"Shake off the Special Unit"}],
+   outro:[L("K","Ateş vazgeçmeyecek.","Ateş won't give up.")]},
+  {ch:3, tr:"Kılık Değiştir", en:"Disguise", reward:800,
+   intro:[L("F","Senin fotoğrafın her ekranda. Kıyafetini değiştir.","Your photo is on every screen. Change your clothes.")],
+   steps:[{t:"clothes", tr:"Giyim mağazasında kıyafet değiştir", en:"Change clothes at the Clothes store"}],
+   outro:[L("D","Kendimi bile tanımadım.","I don't even recognize myself.")]},
+  {ch:3, tr:"Teklif", en:"The Offer", reward:1000,
+   intro:[L("A","Kaan, karakola gel. Konuşmamız lazım. Yalnız gel.","Kaan, come to the station. We need to talk. Come alone.")],
+   steps:[{t:"goto", lm:"polis", tr:"Karakolun önüne git", en:"Go to the police station"}],
+   choice:{s:"A", tr:"Deniz'i bana ver, sen temiz çık. Düşün Kaan.", en:"Give me Deniz and you walk free. Think about it, Kaan.", a:[{tr:"Asla. Deniz'e anlat.", en:"Never. Tell Deniz.", trust:15},{tr:"Düşüneceğim...", en:"I'll think about it...", trust:-20}]}},
+  {ch:4, tr:"Büyük Vurgun", en:"The Big Score", reward:3000,
+   intro:[L("B","Bu gece. Kasayı boşaltın, ganimeti limana getirin.","Tonight. Empty the vault, bring the loot to the harbor."), L("D","Bu son iş, Kaan.","This is the last job, Kaan.")],
+   steps:[{t:"bank", tr:"Bankayı soy ve ganimeti limana götür", en:"Rob the bank and take the loot to the harbor"}],
+   outro:[L("R","Para tamam. Ama Ateş limana geliyor!","The money's here. But Ateş is coming to the harbor!")]},
+  {ch:4, tr:"Kaçış", en:"Getaway", reward:2000,
+   intro:[L("K","Bütün şehir peşimizde. Sür!","The whole city is after us. Drive!")],
+   steps:[{t:"lose", w:4, tr:"Bütün polisi atlat", en:"Escape every police car"}],
+   outro:[L("D","Sessizlik... Bitti mi?","Silence... Is it over?")]},
+  {ch:4, tr:"Son Durak", en:"Last Stop", reward:5000,
+   intro:[L("K","Meydanda buluşalım. Son bir kez.","Meet me at the square. One last time.")],
+   steps:[{t:"goto", lm:"meydan", tr:"Şehir meydanına git", en:"Go to the city square"}], final:true},
+];
+const ENDINGS = [
+  {min:60, tr:"SON: Birlikte", en:"ENDING: Together", lines:[L("K","Tekne hazır. Bavulların yarısı senin.","The boat is ready. Half the bags are yours."), L("D","Yarısı değil. Hepsi bizim.","Not half. All of it is ours.")]},
+  {min:30, tr:"SON: Ayrı Yollar", en:"ENDING: Separate Roads", lines:[L("D","Payını al, Kaan. Sana kızgın değilim... ama güvenemem.","Take your share, Kaan. I'm not angry... but I can't trust you."), L("K","Belki bir gün, başka bir şehirde.","Maybe one day, in another city.")]},
+  {min:-999, tr:"SON: İhanet", en:"ENDING: Betrayal", lines:[L("A","Kaan bize her şeyi anlattı, Deniz.","Kaan told us everything, Deniz."), L("D","Ben de bunu tahmin etmiştim. Para çoktan başka bir yerde.","I saw this coming. The money is already somewhere else.")]},
+];
+const ST = {dlg:null, step:0, hackPts:null, race:null, hackT:0, started:false};
+function storyState(){ if (!save.story) save.story = {m:0, trust:50, done:false}; return save.story; }
+function stepOf(){ const st = storyState(); const m = STORY[st.m]; return m ? m.steps[ST.step] : null; }
+function say(lines, then){
+  const q = lines.slice(); const box = $("dlg");
+  const next = () => {
+    if (!q.length) { box.style.display = "none"; ST.dlg = null; return then && then(); }
+    const l = q.shift(); ST.dlg = l;
+    $("dlgWho").textContent = PEOPLE[l.s] || l.s; $("dlgTxt").textContent = STX(l); $("dlgCh").innerHTML = "";
+    const b = document.createElement("button"); b.className = "btn b-gold"; b.textContent = "▶"; b.onclick = e => { e.stopPropagation(); if (ST.dlg !== l) return; SND.click(); next(); }; $("dlgCh").appendChild(b);
+    box.style.display = "block";
+  };
+  next();
+}
+function ask(c, then){
+  const box = $("dlg"); ST.dlg = c;
+  $("dlgWho").textContent = PEOPLE[c.s]; $("dlgTxt").textContent = STX(c); $("dlgCh").innerHTML = "";
+  for (const a of c.a) { const b = document.createElement("button"); b.className = "btn b-blue"; b.textContent = STX(a); b.onclick = e => { e.stopPropagation(); if (ST.dlg !== c) return; SND.click();
+    const st = storyState(); st.trust = Math.max(0, Math.min(100, st.trust + (a.trust || 0))); if (a.money) addMoney(a.money, "r_story");
+    if (a.trust) note(a.trust > 0 ? "trustUp" : "trustDown", a.trust > 0 ? "info" : "warn", Math.abs(a.trust));
+    box.style.display = "none"; ST.dlg = null; writeSave(); then && then(); }; $("dlgCh").appendChild(b); }
+  box.style.display = "block";
+}
+function chapterCard(ch){
+  const c = CHAPTERS[ch], el = $("chCard");
+  el.innerHTML = "<div>" + escapeHtml(STX(c)) + "</div><small>" + escapeHtml(lang === "tr" ? c.rtr : c.ren) + "</small>";
+  el.style.display = "block"; el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+  SND.level && SND.level(); setTimeout(() => el.style.display = "none", 3800);
+}
+function beginMission(){
+  const st = storyState(), m = STORY[st.m]; if (!m) return;
+  ST.step = 0; ST.hackPts = null; ST.race = null; ST.busy = true; S.ev = {};
+  if (st.m === 0 || STORY[st.m-1].ch !== m.ch) chapterCard(m.ch);
+  setTimeout(() => say(m.intro, () => { prepStep(); ST.busy = false; hud(); }), st.m === 0 || STORY[st.m-1].ch !== m.ch ? 3000 : 300);
+}
+function prepStep(){
+  const s = stepOf(); if (!s) return;
+  S.ev = {};
+  if (s.t === "lose") setWanted(Math.max(S.wanted, s.w || 2), "unitAlert");
+  if (s.t === "hack") { const b = LM.banka; ST.hackPts = [{x:b.x-80,y:b.y-60},{x:b.x+85,y:b.y-20},{x:b.x,y:b.y+85}].map(p => { const i = nearestRoadIdx(p.x), j = nearestRoadIdx(p.y); return {x:roadC(i)+16, y:roadC(j)+16}; }); ST.hackT = 0; }
+  if (s.t === "race") { const p = pos(), pts = []; let last = p; for (let k = 0; k < s.n; k++) { for (let tries = 0; tries < 30; tries++) { const c = {x:roadC(Math.floor(Math.random()*(N+1))), y:roadC(Math.floor(Math.random()*(N+1)))}; const d = Math.hypot(c.x-last.x, c.y-last.y); if (d > 120 && d < 300) { pts.push(c); last = c; break; } } }
+    ST.race = {pts, i:0, end:performance.now()/1000 + s.time}; }
+}
+function stepTarget(s){
+  if (!s) return null;
+  if (s.t === "goto") { const l = LM[s.lm] || (s.lm === "meydan" ? {x:SPAWN.x, y:SPAWN.y} : null); return l && {x:l.x, y:l.y + (s.lm === "hapis" ? 52 : 0)}; }
+  if (s.t === "paint") return {x:LM.boya.x, y:LM.boya.y};
+  if (s.t === "clothes") return {x:LM.giyim.x, y:LM.giyim.y};
+  if (s.t === "market") { const p = pos(); return ["market1","market2"].map(k => LM[k]).sort((a,b) => Math.hypot(a.x-p.x,a.y-p.y) - Math.hypot(b.x-p.x,b.y-p.y))[0]; }
+  if (s.t === "hack" && ST.hackPts) return ST.hackPts[0];
+  if (s.t === "race" && ST.race) return ST.race.pts[ST.race.i];
+  if (s.t === "bank") return S.loot > 0 ? {x:LM.depo.x, y:LM.depo.y} : {x:LM.banka.x, y:LM.banka.y};
+  return null;
+}
+function stepDone(){
+  const st = storyState(), m = STORY[st.m];
+  ST.step++; SND.coin && SND.coin();
+  if (ST.step < m.steps.length) { prepStep(); hud(); return; }
+  // gorev bitti
+  ST.busy = true;
+  const finish = () => {
+    addMoney(m.reward, "r_story"); addXP(30); note("missionPassed","job", STX(m));
+    if (m.final) return showEnding();
+    st.m++; writeSave(); hud(); setTimeout(beginMission, 2500);
+  };
+  const afterOutro = () => m.choice ? ask(m.choice, finish) : finish();
+  m.outro ? say(m.outro, afterOutro) : afterOutro();
+}
+function showEnding(){
+  const st = storyState(), e = ENDINGS.find(x => st.trust >= x.min);
+  say(e.lines, () => { const el = $("chCard"); el.innerHTML = "<div>" + escapeHtml(STX(e)) + "</div><small>" + escapeHtml(T("storyEnd", st.trust)) + "</small>"; el.style.display = "block"; setTimeout(() => el.style.display = "none", 6000);
+    st.done = true; st.ending = STX(e); writeSave(); hud(); });
+}
+function storyTick(dt, t, inp){
+  const st = storyState(); if (st.done || ST.dlg || ST.busy || !save.tutDone) return;
+  if (!ST.started) { ST.started = true; if (!STORY[st.m]) return; beginMission(); return; }
+  const s = stepOf(); if (!s) return; const p = pos(), ev = S.ev || {};
+  // hedef isaretcisi (meslek/ganimet yoksa)
+  if (!S.job && (S.loot <= 0 || s.t === "bank")) { const tg = stepTarget(s); S.target = tg; S.targetKey = tg ? "mk_story" : null; }
+  const near = (tg, r) => tg && Math.hypot(p.x-tg.x, p.y-tg.y) < (r || 16);
+  switch (s.t) {
+    case "goto": { const tg = stepTarget(s); if (near(tg, 18) && (!s.car || player.car)) stepDone(); break; }
+    case "steal": if (ev.steal) stepDone(); break;
+    case "market": if (ev.market) stepDone(); break;
+    case "paint": if (ev.paint) stepDone(); break;
+    case "clothes": if (ev.clothes) stepDone(); break;
+    case "swap": if (ev.swap) stepDone(); break;
+    case "bank": if (ev.depot) stepDone(); break;
+    case "lose": if (S.wanted === 0) stepDone(); break;
+    case "hack": {
+      const tg = ST.hackPts && ST.hackPts[0], prog = $("prog");
+      if (tg && !player.car && near(tg, 10) && inp.hold) { ST.hackT += dt; prog.style.display = "block"; prog.firstChild.style.width = Math.min(100, ST.hackT/1.6*100) + "%";
+        if (ST.hackT >= 1.6) { ST.hackT = 0; prog.style.display = "none"; ST.hackPts.shift(); SND.ping(); note("hacked","info", 3 - ST.hackPts.length, 3); if (!ST.hackPts.length) stepDone(); } }
+      else if (ST.hackT > 0) { ST.hackT = 0; prog.style.display = "none"; }
+      break; }
+    case "race": {
+      const r = ST.race; if (!r) break; const left = r.end - t;
+      if (left <= 0) { note("raceFail","warn"); prepStep(); break; }
+      if (near(r.pts[r.i], 18)) { r.i++; SND.ping(); if (r.i >= r.pts.length) stepDone(); }
+      break; }
+  }
+}
+function storyHud(){
+  const el = $("hStory"); if (!el) return; const st = storyState();
+  if (st.done) { el.textContent = st.ending ? "📖 " + st.ending + " • " + T("trust") + " " + st.trust : ""; return; } if (false) { el.textContent = "📖 " + st.ending + " • " + T("trust") + " " + st.trust; return; }
+  const m = STORY[st.m], s = stepOf(); if (!m) { el.textContent = ""; return; }
+  let extra = "";
+  if (s && s.t === "race" && ST.race) extra = "  ⏱ " + Math.max(0, Math.ceil(ST.race.end - performance.now()/1000)) + " • " + ST.race.i + "/" + ST.race.pts.length;
+  if (s && s.t === "hack" && ST.hackPts) extra = "  " + (3 - ST.hackPts.length) + "/3";
+  el.textContent = "📖 " + STX(m) + (s ? " — " + STX(s) + extra : "") + "   🤝 " + st.trust;
+}
+
+// ============================================================ CANLI DUNYA: bolgeler, yayalar, hayvanlar, saklanma, siginak, taksi uygulamasi, hasar, ortak
+const REGIONS = {
+  liman:{tr:"Liman Mahallesi", en:"Harbor District"}, sanayi:{tr:"Sanayi Bölgesi", en:"Industrial Zone"},
+  merkez:{tr:"Şehir Merkezi", en:"Downtown"}, kuzey:{tr:"Kuzey Yakası", en:"Uptown"}, sahil:{tr:"Sahil Bulvarı", en:"Beach Boulevard"}};
+function regionAt(x, y){
+  const bx = Math.max(0, Math.min(N-1, Math.floor((x + EXT/2)/CELL))), by = Math.max(0, Math.min(N-1, Math.floor((y + EXT/2)/CELL)));
+  if (bx >= 4 && by <= 2) return "liman"; if (bx >= 4) return "sanayi"; if (bx <= 1) return "kuzey";
+  if (by >= 2 && by <= 3) return "merkez"; return "sahil";
+}
+// --- yayalar
+const PEDS = [];
+function sidewalkPt(){ const i = Math.floor(Math.random()*(N+1)), j = Math.floor(Math.random()*N); const side = Math.random() < 0.5 ? -19 : 19;
+  return Math.random() < 0.5 ? {x:roadC(i)+side, y:blockC(j) + (Math.random()-0.5)*120} : {x:blockC(j) + (Math.random()-0.5)*120, y:roadC(i)+side}; }
+function initPeds(){
+  PEDS.length = 0;
+  for (let k = 0; k < 26; k++) { const p = sidewalkPt(); PEDS.push({x:p.x, y:p.y, a:0, tgt:sidewalkPt(), model: k % 2 ? "character-male-a" : "character-female-b", outfit:k % 7, state:"walk", t:0, sp:5 + Math.random()*3}); }
+}
+function crimeAlert(x, y){ S.crime = {x, y, t:performance.now()/1000}; }
+function pedTick(dt, t){
+  const p = pos();
+  for (const q of PEDS) {
+    const dP = Math.hypot(q.x-p.x, q.y-p.y);
+    if (S.crime && t - S.crime.t < 1 && Math.hypot(q.x-S.crime.x, q.y-S.crime.y) < 70 && q.state === "walk") {
+      q.state = Math.random() < 0.35 ? "film" : "flee"; q.t = 0; }
+    if (q.state === "film") {
+      q.a = Math.atan2(p.y-q.y, p.x-q.x); q.t += dt;
+      if (q.t > 3 && dP < 70) { q.state = "flee"; q.t = 0; if (!S.lastFilm || t - S.lastFilm > 20) { S.lastFilm = t; note("filmed","crime"); setWanted(Math.min(5, Math.max(1, S.wanted + 1))); S.seen = {x:p.x, y:p.y}; } }
+      else if (dP > 90) { q.state = "walk"; }
+      continue;
+    }
+    let tx = q.tgt.x, ty = q.tgt.y, sp = q.sp;
+    if (q.state === "flee") { q.t += dt; const ang = Math.atan2(q.y-p.y, q.x-p.x); tx = q.x + Math.cos(ang)*30; ty = q.y + Math.sin(ang)*30; sp = 13; if (q.t > 6) { q.state = "walk"; q.tgt = sidewalkPt(); } }
+    // araclardan kacin
+    for (const c of cars) { const d = Math.hypot(c.x-q.x, c.y-q.y); if (d < 9 && Math.abs(c.speed) > 3) { const ang = Math.atan2(q.y-c.y, q.x-c.x); q.x += Math.cos(ang)*(9-d); q.y += Math.sin(ang)*(9-d); } }
+    const dx = tx-q.x, dy = ty-q.y, d = Math.hypot(dx, dy);
+    if (d < 3 && q.state === "walk") { q.tgt = sidewalkPt(); continue; }
+    q.a = Math.atan2(dy, dx); q.x += dx/d*sp*dt; q.y += dy/d*sp*dt; pushOut(q, 1.4);
+    if (dP > 520 && q.state === "walk") { const np = sidewalkPt(); if (Math.hypot(np.x-p.x, np.y-p.y) < 380) { q.x = np.x; q.y = np.y; q.tgt = sidewalkPt(); } }
+  }
+}
+function pedsParts(){
+  const t = performance.now()/1000;
+  for (const q of PEDS) {
+    if (Math.hypot(q.x - cam.eye[0], q.y - cam.eye[2]) > 380) continue;
+    drawPed({x:q.x, y:q.y, a:q.a}, q.model, 0, q.state !== "film", q.state === "flee", false, q.outfit, false, true);
+    if (q.state === "film") part(lists.dyn, {x:q.x, y:q.y, a:q.a}, 1.1, 5.2, 0.6, 0.15, 1.0, 0.6, "#111", 1, 0, 0.2);
+    if (q.state === "flee" && Math.sin(t*8) > 0) part(lists.dynAdd, {x:q.x, y:q.y, a:q.a}, 0, 8.2, 0, 0.5, 1.2, 0.5, "#ff3030", 0.9, 4, 3);
+  }
+}
+// --- hayvanlar (kopek, kus surusu)
+const ANIMALS = [];
+function initAnimals(){
+  ANIMALS.length = 0;
+  for (let k = 0; k < 6; k++) { const p = sidewalkPt(); ANIMALS.push({kind:"dog", x:p.x, y:p.y, a:0, tgt:sidewalkPt(), col:["#8a5a2b","#e8d8b0","#2b2b2b"][k%3]}); }
+  const pl = blockC(2), hb = LM.depo;
+  for (let k = 0; k < 2; k++) ANIMALS.push({kind:"flock", cx: k ? hb.x : pl, cy: k ? hb.y - 60 : pl, r: 30 + k*20, n: 7, col: k ? "#ff8fb5" : "#f2f2f2", ph: k*3});
+}
+function animalTick(dt){
+  const p = pos();
+  for (const a of ANIMALS) { if (a.kind !== "dog") continue;
+    const dP = Math.hypot(a.x-p.x, a.y-p.y); let tx = a.tgt.x, ty = a.tgt.y, sp = 7;
+    if (dP < 25 && dP > 8 && !player.car) { tx = p.x; ty = p.y; sp = 9; }   // oyuncuya yaklasir
+    const dx = tx-a.x, dy = ty-a.y, d = Math.hypot(dx, dy); if (d < 3) { a.tgt = sidewalkPt(); continue; }
+    if (dP < 8) continue; a.a = Math.atan2(dy, dx); a.x += dx/d*sp*dt; a.y += dy/d*sp*dt; pushOut(a, 1);
+    if (dP > 500) { const np = sidewalkPt(); a.x = np.x; a.y = np.y; }
+  }
+}
+function animalParts(){
+  const D = lists.dyn, t = performance.now()/1000;
+  for (const a of ANIMALS) {
+    if (a.kind === "dog") { if (Math.hypot(a.x - cam.eye[0], a.y - cam.eye[2]) > 300) continue; const o = {x:a.x, y:a.y, a:a.a}, w = Math.sin(t*12)*0.3;
+      part(D, o, 0, 1.4, 0, 3, 1.2, 1.2, a.col, 1, 0); part(D, o, 1.8, 2.1, 0, 1.2, 1.1, 1.0, a.col, 1, 0); part(D, o, 2.45, 1.95, 0, 0.5, 0.45, 0.5, "#222", 1, 0);
+      for (const [lx, lz] of [[1,0.45],[1,-0.45],[-1,0.45],[-1,-0.45]]) part(D, o, lx + (lz > 0 ? w : -w), 0.45, lz, 0.35, 0.9, 0.35, a.col, 1, 0);
+      part(D, o, -1.7, 2.0, 0, 0.9, 0.25, 0.25, a.col, 1, 0); }
+    else for (let i = 0; i < a.n; i++) { const ang = t*0.5 + i*0.9 + a.ph, r = a.r + Math.sin(t + i)*6, x = a.cx + Math.cos(ang)*r, y = a.cy + Math.sin(ang)*r, z = 28 + Math.sin(t*2 + i)*4, f = Math.sin(t*14 + i)*0.6;
+      box(D, x, z, y, ang + Math.PI/2, 1.2, 0.5, 0.6, a.col, 1, 0); box(D, x, z + 0.2, y, ang + Math.PI/2 + f, 0.5, 0.12, 2.6, a.col, 1, 0); }
+  }
+}
+// --- saklanma noktalari (cop konteyneri) ve siginak
+const HIDES = [];
+function initHides(){
+  HIDES.length = 0;
+  for (let bx = 0; bx < N; bx++) for (let by = 0; by < N; by++) { if ((bx*3 + by) % 2) continue; HIDES.push({x:blockC(bx) + 62, y:blockC(by) + 62, a:0}); }
+}
+function nearHide(){ if (player.car) return null; for (const h of HIDES) if (Math.hypot(h.x-player.x, h.y-player.y) < 7) return h; return null; }
+function toggleHide(){
+  if (S.hidden) { S.hidden = false; note("unhide","info"); return true; }
+  const h = nearHide(); if (!h) return false;
+  S.hidden = true; player.x = h.x; player.y = h.y; note("hidden","info"); return true;
+}
+function hideParts(){ for (const h of HIDES) { if (Math.hypot(h.x - cam.eye[0], h.y - cam.eye[2]) > 400) continue; box(lists.dyn, h.x, 2.2, h.y, 0, 6, 4.4, 3.6, "#2f6a3a", 1, 0); box(lists.dyn, h.x, 4.55, h.y, 0, 6.3, 0.3, 3.9, "#24502c", 1, 0); } }
+function safehouse(){
+  if (S.wanted > 0 && S.spotted) return note("paintSeen","warn");
+  if (S.wanted > 0) { setWanted(0); for (let i = cars.length-1; i >= 0; i--) if (cars[i].kind === "police") cars.splice(i,1); }
+  if (player.car && player.car.dmg) player.car.dmg = 0;
+  writeSave(); note("safeSaved","info"); SND.coin && SND.coin();
+}
+// --- taksi uygulamasi ("Yolla"): gozden kaybolunca taksiyle sivil gibi uzaklas
+function rideApp(){
+  if (!S.playing || S.jailUntil) return;
+  if (player.car) return note("rideOnFoot","warn");
+  if (S.wanted > 0 && S.spotted) return note("paintSeen","warn");
+  if (save.money < 400) return note("noCash","warn");
+  if (S.ride) return;
+  save.money -= 400; hud(); note("rideComing","info", 4);
+  S.ride = {t:performance.now()/1000 + 4};
+}
+function rideTick(t){
+  if (!S.ride || t < S.ride.t) return;
+  S.ride = null;
+  if (S.wanted > 0 && S.spotted) return note("paintSeen","warn");
+  const p = pos(); let best = null;
+  for (let k = 0; k < 40; k++) { const x = roadC(Math.floor(Math.random()*(N+1))) + 17, y = blockC(Math.floor(Math.random()*N)); if (Math.hypot(x-p.x, y-p.y) > 400) { best = {x, y}; break; } }
+  const fade = $("fade"); fade.style.opacity = 1;
+  setTimeout(() => { if (best) { player.x = best.x; player.y = best.y; } S.hidden = false; setWanted(0); for (let i = cars.length-1; i >= 0; i--) if (cars[i].kind === "police") cars.splice(i,1); note("rideDone","info"); fade.style.opacity = 0; }, 900);
+}
+// --- arac hasari
+function carDamage(c, amount){
+  if (!c || c.kind === "police" || c.kind === "wreck") return;
+  c.dmg = Math.min(150, (c.dmg || 0) + amount);
+  if (c === player.car && c.dmg >= 150 && !c.burnt) { c.burnt = true; note("carWrecked","crime"); }
+}
+function damageParts(){
+  const A = lists.dynAlpha, G = lists.dynAdd, t = performance.now()/1000;
+  for (const c of cars) { const d = c.dmg || 0; if (d < 60) continue; if (Math.hypot(c.x - cam.eye[0], c.y - cam.eye[2]) > 400) continue;
+    const fx = c.x + Math.cos(c.a)*c.l*0.35, fy = c.y + Math.sin(c.a)*c.l*0.35;
+    for (let i = 0; i < 3; i++) { const k = (t*0.9 + i/3) % 1; box(A, fx, 3.5 + k*8, fy, t*0.4 + i, 1.6 + k*3.5, 1.6 + k*3.5, 1.6 + k*3.5, d > 110 ? "#2a2a2a" : "#8a8a8a", 0.5*(1-k), 0); }
+    if (d > 110) box(G, fx, 3.2, fy, t*3, 1.8, 1.4 + Math.sin(t*20)*0.5, 1.8, Math.random() < 0.5 ? "#ff7a1a" : "#ffd040", 0.9, 4, 3); }
+}
+// --- ortak: diger karakter yolcu koltugunda, polise ates eder
+function callPartner(){
+  const o = CHARS[1 - (save.char|0)];
+  if (S.partner) { S.partner = false; o.x = player.x + 4; o.y = player.y + 4; note("partnerOut","info", o.name); return; }
+  if (!player.car) return note("partnerCar","warn");
+  if (o.car || Math.hypot(o.x - player.x, o.y - player.y) > 45) return note("partnerFar","warn", o.name);
+  S.partner = true; note("partnerIn","info", o.name);
+}
+function partnerTick(dt, t){
+  if (!S.partner) return; const o = CHARS[1 - (save.char|0)];
+  if (!player.car) { S.partner = false; o.x = player.x + 4; o.y = player.y + 3; return; }
+  o.x = player.car.x; o.y = player.car.y;
+  if (S.wanted < 1 || (S.pShot && t - S.pShot < 1.1)) return;
+  const c = player.car; let tgt = null, bd = 70;
+  for (const q of cars) if (q.kind === "police" && canSee(q, c)) { const d = Math.hypot(q.x-c.x, q.y-c.y); if (d < bd) { bd = d; tgt = q; } }
+  if (!tgt) return; S.pShot = t;
+  const ang = Math.atan2(tgt.y-c.y, tgt.x-c.x) + (Math.random()-0.5)*0.12, sx = c.x + Math.cos(c.a + Math.PI/2)*2.5, sy = c.y + Math.sin(c.a + Math.PI/2)*2.5;
+  GUN.fx.push({x1:sx, y1:sy, x2:tgt.x, y2:tgt.y, z:3.4, a:ang, t:t, hit:true}); SND.shot();
+  if (Math.random() < 0.7) { tgt.hp = (tgt.hp === undefined ? 4 : tgt.hp) - 1; tgt.speed *= 0.6; if (tgt.hp <= 0) { tgt.kind = "wreck"; tgt.wreckT = t; note("copDown","crime"); addXP(5); } }
+}
+// --- market: kasiyer ve musteri tepkisi
+const CASHIER = [{tr:"Kasiyer: \"Tamam, tamam! Al hepsini!\"", en:"Cashier: \"Okay, okay! Take it all!\""},{tr:"Kasiyer: \"Sakin ol, kimse kahraman olmayacak!\"", en:"Cashier: \"Easy, nobody's playing hero!\""},{tr:"Müşteriler yere yattı, kasiyer çekmeceyi açıyor...", en:"Customers hit the floor, the cashier opens the drawer..."}];
+function worldTick(dt, t){
+  pedTick(dt, t); animalTick(dt); rideTick(t); partnerTick(dt, t);
+  const r = regionAt(pos().x, pos().y);
+  if (r !== S.region) { if (S.region) note("regionIn","info", STX(REGIONS[r])); S.region = r; }
+  if (S.hidden) { if (player.car || nearHide() === null) S.hidden = false; }
+  if (player.car && player.car.burnt) { player.car.max0 = player.car.max0 || player.car.max; player.car.max = player.car.max0*0.55; }
+}
+
 // ============================================================ TANIK, SAKLANMA, MARKET, BAGAJ, IKI KARAKTER
 function witnessed(){
-  const p = pos();
+  const p = pos(); crimeAlert(p.x, p.y);
+  if (PEDS.some(q => Math.hypot(q.x-p.x, q.y-p.y) < 50)) return true;
   return cars.some(c => c !== player.car && (c.kind === "npc" && Math.hypot(c.x-p.x, c.y-p.y) < 70 || c.kind === "police" && canSee(c, p)));
 }
 const PAINTS = ["#e23b3b","#2f6fe0","#27b05a","#f2c230","#8a4fd8","#1c1c22","#f4f4f0","#ff7a1a","#18a6b5"];
@@ -649,10 +1041,10 @@ function paintCar(){
   if (!player.car) return note("needCarPaint","warn");
   if (save.money < 300) return note("noCash","warn");
   if (S.wanted > 0 && S.spotted) return note("paintSeen","warn");
-  save.money -= 300; const c = player.car; let col; do { col = PAINTS[Math.floor(Math.random()*PAINTS.length)]; } while (col === c.color); c.color = col;
+  save.money -= 300; const c = player.car; c.dmg = 0; if (c.burnt) { c.burnt = false; if (c.max0) c.max = c.max0; } let col; do { col = PAINTS[Math.floor(Math.random()*PAINTS.length)]; } while (col === c.color); c.color = col;
   if (c.kind === "own" && save.paint) save.paint[c.def.id] = col;
   if (S.wanted > 0) { setWanted(0); for (let i = cars.length-1; i >= 0; i--) if (cars[i].kind === "police") cars.splice(i,1); }
-  SND.coin && SND.coin(); note("paintDone","info"); writeSave(); hud();
+  SND.coin && SND.coin(); note("paintDone","info"); (S.ev = S.ev || {}).paint = true; writeSave(); hud();
 }
 const OUTFITS = ["#d33","#2a6fd6","#1faa59","#f0b400","#7a3fd0","#222","#ff7ab0"];
 function changeClothes(){
@@ -661,7 +1053,7 @@ function changeClothes(){
   if (S.wanted > 0 && S.spotted) return note("paintSeen","warn");
   save.money -= 150; const ch = CHARS[save.char|0]; ch.outfit = (ch.outfit + 1) % OUTFITS.length; save.outfits = CHARS.map(c => c.outfit);
   if (S.wanted > 0) setWanted(Math.max(0, S.wanted - 2));
-  note("clothesDone","info"); writeSave(); hud();
+  note("clothesDone","info"); (S.ev = S.ev || {}).clothes = true; writeSave(); hud();
 }
 function marketTick(dt, holding){
   if (S.robHold > 0 && !S.mRob) return; // banka soygunu suruyor
@@ -671,12 +1063,13 @@ function marketTick(dt, holding){
     S.mCd = S.mCd || {};
     if (S.mCd[id] && t < S.mCd[id]) { if (!S.mRob) note("marketEmpty","warn",Math.ceil(S.mCd[id]-t)); S.mRob = -1; return; }
     if (S.mRob < 0) return;
+    if (!S.mRob) toast(STX(CASHIER[Math.floor(Math.random()*CASHIER.length)]), "crime");
     S.mRob = (S.mRob || 0) + dt; GUN.aim = 0.5; prog.style.display = "block"; prog.firstChild.style.width = Math.min(100, S.mRob/2.5*100) + "%";
     if (S.mRob >= 2.5) {
       S.mRob = 0; prog.style.display = "none"; S.mCd[id] = t + 150;
       const cash = 600 + Math.floor(Math.random()*900); save.stats.rob++;
-      addMoney(cash, "r_market"); addXP(15);
-      S.seen = {x:player.x, y:player.y}; S.policeAt = t + 12;
+      addMoney(cash, "r_market"); addXP(15); (S.ev = S.ev || {}).market = true;
+      S.seen = {x:player.x, y:player.y}; S.policeAt = t + 12; crimeAlert(player.x, player.y);
       setWanted(Math.max(S.wanted, 2), "marketRobbed"); note("policeComing","crime",12);
       SND.robHit();
     }
@@ -706,6 +1099,7 @@ function switchChar(){
   if (!S.playing || S.jailUntil || $("panel").style.display === "flex") return;
   if (S.swapCd && t < S.swapCd) return note("swapWait","warn",Math.ceil(S.swapCd - t));
   if (S.wanted > 0 && S.spotted) return note("swapSeen","warn");
+  if (S.partner) { S.partner = false; }
   const cur = save.char|0, a = CHARS[cur], b = CHARS[1-cur];
   Object.assign(a, {x:player.x, y:player.y, a:player.a, car:player.car, wanted:S.wanted, loot:S.loot, seen:S.seen});
   if (player.car) player.car.speed = 0;
@@ -714,7 +1108,7 @@ function switchChar(){
   for (let i = cars.length-1; i >= 0; i--) if (cars[i].kind === "police") cars.splice(i,1);
   if (S.loot > 0) { S.target = {x:LM.depo.x, y:LM.depo.y}; S.targetKey = "mk_depot"; } else if (!S.job) S.target = null;
   save.char = 1 - cur; S.swapCd = t + 15; cam.snap = true; writeSave();
-  note("swapTo","info",b.name); hud();
+  note("swapTo","info",b.name); (S.ev = S.ev || {}).swap = true; hud();
 }
 
 // ============================================================ GTA MEKANIKLERI (ziplama, kosu, nitro, silah)
@@ -774,6 +1168,7 @@ const keyOf = e => /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : e
 addEventListener("keydown", e => {
   const k = keyOf(e); if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) e.preventDefault();
   SND.init();
+  if (!keys[k] && (k === "e" || k === " " || k === "enter") && ST.dlg && !ST.dlg.a) { const b = $("dlgCh").querySelector("button"); if (b) { b.click(); keys[k] = true; return; } }
   if (!keys[k] && (k === "e")) interact();
   if (!keys[k] && k === " ") jump();
   if (!keys[k] && k === "r") reloadGun();
@@ -781,6 +1176,8 @@ addEventListener("keydown", e => {
   if (!keys[k] && k === "x") { if (GUN.heavy) { GUN.w = GUN.w === "s" ? "p" : "s"; SND.click(); } }
   if (!keys[k] && k === "t") showTrunk();
   if (!keys[k] && k === "c") switchChar();
+  if (!keys[k] && k === "g") callPartner();
+  if (!keys[k] && k === "y") rideApp();
   if (!keys[k] && k === "h") SND.horn();
   if (!keys[k] && k === "m") SND.toggle();
   if (k === "escape") closePanel();
@@ -1378,8 +1775,8 @@ function render(){
   lists.dyn.data = []; lists.dynAlpha.data = []; lists.dynAdd.data = [];
   for (const k in meshes) if (!meshes[k].static) meshes[k].data = [];
   for (const c of cars) if (Math.hypot(c.x - cam.eye[0], c.y - cam.eye[2]) < 700) carParts(c, night);
-  if (!player.car) pedParts(night);
-  otherPedParts(); fxParts();
+  if (!player.car && !S.hidden) pedParts(night);
+  if (!S.partner) otherPedParts(); pedsParts(); animalParts(); hideParts(); damageParts(); fxParts();
   const tnow = now/1000;
   if (S.target) { box(lists.dynAdd, S.target.x, 60, S.target.y, 0, 9, 120, 9, "#ffc828", 0.55, 6); box(lists.dynAdd, S.target.x, 0.09, S.target.y, 0, 30 + Math.sin(tnow*4)*3, 0.02, 30 + Math.sin(tnow*4)*3, "#ffc828", 0.9, 4); }
   if (S.rush) { const pr = 1 + Math.sin(tnow*8)*0.12; box(lists.dynAdd, S.rush.x, 45, S.rush.y, 0, 4*pr, 90, 4*pr, "#3fd6ff", 0.6, 6); box(lists.dynAdd, S.rush.x, 0.1, S.rush.y, 0, 22*pr, 0.02, 22*pr, "#3fd6ff", 0.9, 4); }
@@ -1474,7 +1871,7 @@ function update(dt, t){
     if (boost) { const m0 = c.max; c.max = m0*1.45; c.speed += 34*dt; driveCar(c, -inp.iy, inp.ix, inp.brake, dt); c.max = m0; S.nitro = Math.max(0, S.nitro - dt*0.33); }
     else { S.nitro = Math.min(1, S.nitro + dt*0.09); if (!panelOpen) driveCar(c, -inp.iy, inp.ix, inp.brake, dt); else driveCar(c, 0, 0, true, dt); }
     player.x = c.x; player.y = c.y;
-  } else if (!panelOpen) {
+  } else if (!panelOpen && !S.hidden) {
     const m = Math.hypot(inp.ix, inp.iy), sp = (keys.shift || (isTouch && m > 0.97)) ? 27 : 15; player.moving = m > 0.1; player.run = sp > 20 && player.moving;
     if (player.moving) {
       const k = Math.min(1, m), fx = Math.cos(cam.yaw), fz = Math.sin(cam.yaw);
@@ -1492,7 +1889,7 @@ function update(dt, t){
   for (let i = 0; i < cars.length; i++) for (let j = i+1; j < cars.length; j++) {
     const a = cars[i], b = cars[j], dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy), min = (a.w+b.w)/2 + 1.5;
     if (d > 0 && d < min) { const p = (min-d)/2;
-      if ((a === player.car || b === player.car) && Math.abs(player.car.speed) > 14 && (!S.lastHit || performance.now() - S.lastHit > 600)) { S.lastHit = performance.now(); S.shake = Math.min(1, Math.abs(player.car.speed)/50); SND.thump(); }
+      if ((a === player.car || b === player.car) && Math.abs(player.car.speed) > 14 && (!S.lastHit || performance.now() - S.lastHit > 600)) { S.lastHit = performance.now(); S.shake = Math.min(1, Math.abs(player.car.speed)/50); SND.thump(); carDamage(player.car, Math.abs(player.car.speed)*0.6); }
       a.x -= dx/d*p; a.y -= dy/d*p; b.x += dx/d*p; b.y += dy/d*p; a.speed *= 0.6; b.speed *= 0.6; }
   }
   if (!player.car) for (const c of cars) { const dx = player.x-c.x, dy = player.y-c.y, d = Math.hypot(dx,dy), min = c.w/2 + 2; if (d > 0 && d < min) { player.x = c.x + dx/d*min; player.y = c.y + dy/d*min; pushOut(player, player.r); } }
@@ -1500,6 +1897,7 @@ function update(dt, t){
   // ipucu
   const k = nearKiosk(); const hint = $("hint");
   if (!panelOpen && !S.jailUntil && k) { hint.style.display = "block"; hint.innerHTML = "<b>E</b>" + escapeHtml(T(LM[k].key)); }
+  else if (!panelOpen && !S.jailUntil && !player.car && (S.hidden || nearHide())) { hint.style.display = "block"; hint.innerHTML = "<b>E</b>" + escapeHtml(S.hidden ? T("unhide") : T("hideHint")); }
   else if (!panelOpen && !S.jailUntil && !player.car && cars.some(c => c.kind !== "police" && c.kind !== "wreck" && Math.hypot(c.x-player.x, c.y-player.y) < 11)) { hint.style.display = "block"; hint.innerHTML = "<b>E</b>" + escapeHtml(T("pa_car")); }
   else hint.style.display = "none";
   robTick(dt, inp.hold && !panelOpen);
@@ -1528,7 +1926,7 @@ function update(dt, t){
   if (t - S.lastIncome >= 60) { if (S.lastIncome) { let sum = 0; for (const pr of PROPS) if (save.props[pr.id]) sum += pr.income; if (sum > 0) addMoney(sum, "r_prop"); } S.lastIncome = t; }
   if (t - S.lastMarket >= CFG.marketEvery) { if (S.lastMarket) { for (const c of CARS) { S.marketPrev[c.id] = S.market[c.id]; if (c.price > 0) S.market[c.id] = Math.round((0.8 + Math.random()*0.45)*100)/100; } note("marketChanged","info"); refreshPanel(); } S.lastMarket = t; }
   // hizli kontrol noktasi (hiper-casual dongu)
-  const rushOk = !S.job && !S.wanted && !S.jailUntil && !!player.car;
+  const rushOk = !S.job && !S.wanted && !S.jailUntil && !!player.car && storyState().done;
   if (!S.rushNext) S.rushNext = t + RUSH.start;
   if (!S.rush && rushOk && t >= S.rushNext) {
     let best = null;
@@ -1561,7 +1959,8 @@ function update(dt, t){
     } else if (t >= S.drop.until) { S.drop = null; S.nextDrop = t + (isWeekend() ? RARE.weekendEvery : RARE.every); note("rareGone", "info"); }
   }
   saveT += dt; if (saveT > 10) { saveT = 0; writeSave(); }
-  gunTick(dt); TUT.tick(dt); SND.update(dt); if (S.shake > 0) S.shake = Math.max(0, S.shake - dt*2.5);
+  if (!S.shT || t - S.shT > 0.5) { S.shT = t; storyHud(); }
+  gunTick(dt); TUT.tick(dt); SND.update(dt); storyTick(dt, t, inp); worldTick(dt, t); if (S.shake > 0) S.shake = Math.max(0, S.shake - dt*2.5);
   // hiz gostergesi
   const so = $("speedo"); if (!so.onclick) so.onclick = () => showTrunk();
   if (player.car) { const n = Math.round((S.nitro === undefined ? 1 : S.nitro)*5); so.style.display = "block"; so.textContent = Math.floor(Math.abs(player.car.speed)*2.2) + " " + T("kmh") + "  ⚡" + "▮".repeat(n) + "▯".repeat(5-n) + "  " + (GUN.w === "s" ? "💥" : "🔫") + gunAmmo(); so.style.color = S.boosting ? "#3fd6ff" : ""; }
@@ -1579,7 +1978,7 @@ sl.onchange = () => { lang = sl.value; save.lang = lang; writeSave(); relabel();
 relabel();
 spawnTraffic();
 function startGame(){
-  initChars();
+  initChars(); initPeds(); initAnimals(); initHides();
   if (S.playing) return;
   $("start").style.display = "none"; S.playing = true; CG.start();
   const day = Math.floor(Date.now()/86400000);
@@ -1603,7 +2002,7 @@ $("sPlay").onclick = startGame;
 $("tutSkip").onclick = () => TUT.done();
 $("start").style.display = "none";
 setTimeout(startGame, 0);
-window.__SD = {GUN, CHARS, switchChar, showTrunk, paintCar, changeClothes, LMx:LM, S, save, player, cars, LM, T, keys, makeCar, carDef, POLICE_DEF, roadC, blockC, SND, TUT};
+window.__SD = {ST, PEDS, ANIMALS, HIDES, regionAt, rideApp, callPartner, toggleHide, STORY, storyState, stepDone, GUN, CHARS, switchChar, showTrunk, paintCar, changeClothes, LMx:LM, S, save, player, cars, LM, T, keys, makeCar, carDef, POLICE_DEF, roadC, blockC, SND, TUT};
 requestAnimationFrame(step);
 })();
 </script>
