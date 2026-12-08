@@ -175,6 +175,7 @@ const EXTRA = {
   abReady:{en:"ready",tr:"hazır"},
   abUsed:{en:"✨ {1}!",tr:"✨ {1}!"},
   abWait:{en:"{1} ready in {2} s",tr:"{1} {2} sn sonra hazır"},
+  agentGot:{en:"✨ New skill: {1}! (press V)",tr:"✨ Yeni yetenek: {1}! (V tuşu)"},
   shots:{en:"🔫 Shots fired!",tr:"🔫 Ateş açıldı!",es:"🔫 ¡Disparos!",pt:"🔫 Tiros disparados!",de:"🔫 Schüsse gefallen!",fr:"🔫 Coups de feu !",id:"🔫 Tembakan!",it:"🔫 Colpi sparati!"},
   copDown:{en:"🚓 Police car disabled!",tr:"🚓 Polis aracı devre dışı!",es:"🚓 ¡Patrulla inutilizada!",pt:"🚓 Viatura desativada!",de:"🚓 Streifenwagen ausgeschaltet!",fr:"🚓 Voiture de police neutralisée !",id:"🚓 Mobil polisi lumpuh!",it:"🚓 Volante fuori uso!"},
   reloading:{en:"RELOADING",tr:"ŞARJÖR DEĞİŞİYOR",es:"RECARGANDO",pt:"RECARREGANDO",de:"NACHLADEN",fr:"RECHARGE",id:"ISI ULANG",it:"RICARICA"},
@@ -703,7 +704,7 @@ const CHAPTERS = [
 const L = (s, tr, en) => ({s, tr, en});
 const STORY = [
   {ch:0, tr:"Kapıda", en:"At the Gate", reward:500,
-   intro:[L("K","Bugün Deniz çıkıyor. Arabayı al, hapishanenin önüne git.","Deniz gets out today. Take the car and drive to the jail gate.")],
+   intro:[L("K","Bugün Deniz çıkıyor. Arabayı al, hapishanenin önüne git.","Deniz gets out today. Take the car and drive to the jail gate."), L("K","Unutma, ekibin hızlısı Poyraz'dır: V'ye bas, ileri fırla.","Remember, the crew's fast one is Poyraz: press V to burst forward.")],
    steps:[{t:"goto", lm:"hapis", car:true, tr:"Hapishane kapısına arabayla git", en:"Drive to the jail gate"}],
    outro:[L("D","Üç yıl... Şehir hiç değişmemiş.","Three years... The city hasn't changed a bit."), L("K","Biz değiştik ama.","We have, though.")],
    choice:{s:"D", tr:"Bu sefer temiz kalacağız, değil mi?", en:"We're staying clean this time, right?", a:[{tr:"Söz veriyorum.", en:"I promise.", trust:10},{tr:"Önce borcu kapatmamız lazım.", en:"First we have to pay off the debt.", trust:0}]}},
@@ -721,7 +722,7 @@ const STORY = [
   {ch:1, tr:"Yeni Renk", en:"New Coat", reward:800,
    intro:[L("R","Çaldığınız araba her kamerada. Boyatın, yoksa yanarsınız.","That car is on every camera. Get it painted or you're done.")],
    steps:[{t:"paint", tr:"Arabayı Boya Atölyesi'nde boyat", en:"Get the car painted at the Paint Shop"}],
-   outro:[L("D","Yeni renk, yeni plaka. Kimse tanımaz.","New paint, new plates. Nobody will know.")]},
+   outro:[L("D","Yeni renk, yeni plaka. Kimse tanımaz.","New paint, new plates. Nobody will know."), L("R","Bir de şunları al: sis bombası. Sıkışırsan V'ye bas, ortalık duman olur.","Take these too: smoke bombs. If you get cornered, press V and the street fills with smoke.")], unlock:"duman"},
   {ch:1, tr:"Sokak Yarışı", en:"Street Race", reward:1500,
    intro:[L("R","Sanayide gece yarışı var. Kazanırsanız Bora'nın adamları sizi fark eder.","There's a night race in the industrial zone. Win and Bora's people will notice you.")],
    steps:[{t:"race", n:5, time:90, tr:"Mavi ışıklardan geç ve yarışı bitir", en:"Hit the blue lights and finish the race"}],
@@ -738,15 +739,16 @@ const STORY = [
   {ch:2, tr:"Kamera Ağı", en:"Camera Grid", reward:1500,
    intro:[L("F","Ben Selin, bana Fare derler. Banka çevresinde 3 kamera kutusu var.","I'm Selin, they call me Fare. There are 3 camera boxes around the bank."), L("F","Yaya git, her birinde E'yi basılı tut, gerisini bana bırak.","Go on foot, hold E at each one, leave the rest to me.")],
    steps:[{t:"hack", n:3, tr:"Kamera kutularını hackle (yaya, E basılı tut)", en:"Hack the camera boxes (on foot, hold E)"}],
-   outro:[L("F","Kameralar artık bizim. Bir haftalık kayıt döngüsü.","The cameras are ours now. One week of looping footage.")]},
+   outro:[L("F","Kameralar artık bizim. Bir haftalık kayıt döngüsü.","The cameras are ours now. One week of looping footage."), L("F","Drone'umu sana veriyorum: Şahin. V'ye bas, bütün polisleri haritada görürsün.","I'm giving you my drone: Şahin. Press V and you'll see every police car on the map.")], unlock:"sahin"},
   {ch:2, tr:"Kasa Provası", en:"Dry Run", reward:1200,
    intro:[L("K","Kaçış yolunu iki kez sürelim. Hata payı yok.","Let's drive the escape route twice. No room for mistakes.")],
    steps:[{t:"goto", lm:"banka", tr:"Bankanın önüne git", en:"Go to the bank"},
           {t:"race", n:3, time:60, tr:"Kaçış rotasını süreyle dene", en:"Test the escape route against the clock"}],
    outro:[L("K","60 saniyenin altında. Hazırız.","Under 60 seconds. We're ready.")]},
   {ch:3, tr:"Takip", en:"Tailed", reward:1500,
-   intro:[L("A","Komiser Ateş konuşuyor. Deniz, şartlı tahliyedesin. Seni izliyoruz.","This is Inspector Ateş. Deniz, you're on parole. We're watching you."), L("D","Bizi buldular! Kaybolmamız lazım.","They found us! We need to disappear.")],
+   intro:[L("A","Komiser Ateş konuşuyor. Deniz, şartlı tahliyedesin. Seni izliyoruz.","This is Inspector Ateş. Deniz, you're on parole. We're watching you."), L("D","Bizi buldular! Kaybolmamız lazım.","They found us! We need to disappear."), L("F","Son oyuncağım: Volt. V'ye bas, yakındaki polis arabalarının elektriği kesilir!","My latest toy: Volt. Press V and nearby police cars lose all power!")],
    steps:[{t:"lose", w:3, tr:"Özel Birim'i atlat", en:"Shake off the Special Unit"}],
+   pre:"volt",
    outro:[L("K","Ateş vazgeçmeyecek.","Ateş won't give up.")]},
   {ch:3, tr:"Kılık Değiştir", en:"Disguise", reward:800,
    intro:[L("F","Senin fotoğrafın her ekranda. Kıyafetini değiştir.","Your photo is on every screen. Change your clothes.")],
@@ -774,6 +776,7 @@ const ENDINGS = [
   {min:-999, tr:"SON: İhanet", en:"ENDING: Betrayal", lines:[L("A","Kaan bize her şeyi anlattı, Deniz.","Kaan told us everything, Deniz."), L("D","Ben de bunu tahmin etmiştim. Para çoktan başka bir yerde.","I saw this coming. The money is already somewhere else.")]},
 ];
 const ST = {dlg:null, step:0, hackPts:null, race:null, hackT:0, started:false};
+function giveAgent(id){ save.agents = save.agents || {poyraz:1}; save.agents[id] = 1; save.agent = id; S.abCd = 0; note("agentGot","info", AGENTS[id].name); writeSave(); }
 function storyState(){ if (!save.story) save.story = {m:0, trust:50, done:false}; return save.story; }
 function stepOf(){ const st = storyState(); const m = STORY[st.m]; return m ? m.steps[ST.step] : null; }
 function say(lines, then){
@@ -805,6 +808,7 @@ function chapterCard(ch){
 function beginMission(){
   const st = storyState(), m = STORY[st.m]; if (!m) return;
   ST.step = 0; ST.hackPts = null; ST.race = null; ST.busy = true; S.ev = {};
+  if (m.pre) giveAgent(m.pre);
   if (st.m === 0 || STORY[st.m-1].ch !== m.ch) chapterCard(m.ch);
   setTimeout(() => say(m.intro, () => { prepStep(); ST.busy = false; hud(); }), st.m === 0 || STORY[st.m-1].ch !== m.ch ? 3000 : 300);
 }
@@ -835,6 +839,7 @@ function stepDone(){
   ST.busy = true;
   const finish = () => {
     addMoney(m.reward, "r_story"); addXP(30); note("missionPassed","job", STX(m));
+    if (m.unlock) giveAgent(m.unlock);
     if (m.final) return showEnding();
     st.m++; writeSave(); hud(); setTimeout(beginMission, 2500);
   };
