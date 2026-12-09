@@ -62,6 +62,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b2a44;font-family:
 #tJ{right:18px;bottom:22px;width:92px;height:92px;font-size:14px;background:rgba(80,255,160,.25)}
 body.touch #spdBox{bottom:240px}
 body.touch #dist{bottom:120px}
+#mObj{top:52px;left:50%;transform:translateX(-50%);font-size:17px;color:#bff;text-align:center;white-space:nowrap}
+#siren{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .2s}
+#misGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0;max-height:52vh;overflow:auto}
+.mc{pointer-events:auto;cursor:pointer;border-radius:12px;padding:8px 4px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);font-size:12px;min-height:84px}
+.mc b{display:block;font-size:22px;color:#ffd23a}.mc.lock{opacity:.45;cursor:default}.mc .st{color:#ffd23a;font-size:14px;letter-spacing:1px}
+#daily{width:100%;max-width:440px;background:rgba(6,30,55,.6);border-radius:14px;padding:8px 14px;text-align:left;font-size:13px}
+#daily h3{font-size:14px;color:#ffd23a;margin-bottom:4px}.dl{display:flex;justify-content:space-between;gap:8px;padding:2px 0;font-family:"Segoe UI",Arial,sans-serif;font-weight:700}.dl.ok{color:#4fe07a}
+#rStars{font-size:44px;color:#ffd23a;letter-spacing:6px}
+#rank{width:100%;max-width:440px;font-size:14px}#rank .bar{height:10px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:4px;border:1px solid rgba(255,255,255,.4)}#rank .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23a,#ff7a00)}
+#npc{position:fixed;left:14px;bottom:14px;max-width:min(380px,92vw);display:none;gap:10px;align-items:flex-start;background:rgba(255,250,235,.96);color:#2a2010;border-radius:16px;padding:12px 34px 12px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;font-weight:600}
+#npc.on{display:flex}#npcA{font-size:30px;line-height:1;width:46px;height:46px;border-radius:50%;background:#0b4a7a;color:#ffd23a;display:flex;align-items:center;justify-content:center;flex:none}#npcN{color:#b45a00;font-size:13px}#npcX{position:absolute;top:6px;right:8px;border:0;background:none;font-size:16px;cursor:pointer;color:#7a5a30}
+#badTab{width:100%;border-collapse:collapse;font-size:14px;text-align:left;margin:8px 0}#badTab td,#badTab th{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.12)}#badTab th{color:#ffd23a;font-size:12px}#badTab tr.no{opacity:.45}
+.qo{pointer-events:auto;cursor:pointer;width:100%;max-width:440px;border:0;border-radius:12px;padding:11px;font-size:16px;font-family:"Segoe UI",Arial,sans-serif;font-weight:700;background:rgba(255,255,255,.12);color:#fff}.qo.ok{background:#14a843}.qo.bad{background:#c0392b}
+.chh{grid-column:1/-1;text-align:left;color:#ffd23a;font-size:14px;margin-top:6px}
 #rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b2a44;font-size:20px;text-align:center;padding:30px;z-index:9}
 @media (orientation:portrait) and (max-width:700px){body.touch #rot{display:flex}}
 @media (max-width:700px){#score{font-size:24px}#spd{font-size:40px}#hearts{font-size:20px}#coins{font-size:17px}.pp{font-size:22px}}
@@ -69,7 +83,7 @@ body.touch #dist{bottom:120px}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="flash"></div><div id="boostfx"></div>
+<div id="flash"></div><div id="siren"></div><div id="boostfx"></div>
 <div id="hudWrap" style="display:none">
   <div id="score" class="hud"><small id="lScore">SCORE</small>0000000</div>
   <div id="mult" class="hud">x1</div>
@@ -79,21 +93,34 @@ body.touch #dist{bottom:120px}
   <div id="dist" class="hud">0 m</div>
   <div id="spdBox" class="hud"><div id="spd">0<span>km/h</span></div><div id="nitroWrap"><div id="nitro"></div></div><div id="nlabel">NITRO</div></div>
   <div id="pop" class="hud"></div>
+  <div id="mObj" class="hud"></div>
 </div>
 <div id="topBtns"><button class="ib" id="bSound" title="M">🔊</button><button class="ib" id="bPause" title="P">⏸</button></div>
 
 <div id="menu" class="panel on">
   <div id="title">WAVE RUSH</div><div id="sub">JETSKI</div>
   <div class="info" id="mBest"></div>
+  <div id="rank"></div>
   <div class="row"><button class="btn" id="bPlay">▶ PLAY</button></div>
-  <div class="row"><button class="btn blue" id="bGarage">GARAGE</button><button class="btn gray" id="bKeys">⌨ KEYS</button><button class="btn gray" id="bLang">🌐 TR</button></div>
+  <div class="row"><button class="btn green" id="bMis">MISSIONS</button></div>
+  <div class="row"><button class="btn blue" id="bGarage">GARAGE</button><button class="btn gray" id="bBadges">🏅</button><button class="btn gray" id="bQuiz">❓</button><button class="btn gray" id="bKeys">⌨ KEYS</button><button class="btn gray" id="bLang">🌐 TR</button></div>
   <div class="info" id="mHint"></div>
+  <div id="daily"></div>
 </div>
 
 <div id="garage" class="panel"><div class="card"><h2 id="gT">GARAGE</h2><div class="info" id="gCoins"></div><div id="skins"></div><button class="btn blue" id="gBack">OK</button></div></div>
 
 <div id="keysP" class="panel"><div class="card"><h2 id="kT">CONTROLS</h2><div id="keys"></div><button class="btn blue" id="kBack">OK</button></div></div>
 
+<div id="npc"><div id="npcA">⚓</div><div><b id="npcN">Kaptan Rıza</b><div id="npcT"></div></div><button id="npcX">✕</button></div>
+<div id="badP" class="panel"><div class="card"><h2 id="badT">BADGES</h2><table id="badTab"></table><button class="btn blue" id="badBack">OK</button></div></div>
+<div id="quizP" class="panel"><div class="card"><h2 id="qT">QUIZ</h2><div id="qQ" style="font-size:20px;margin:8px 0 12px"></div><div id="qO" class="row" style="flex-direction:column"></div><div class="info" id="qI" style="margin-top:10px"></div><button class="btn blue" id="qBack" style="margin-top:10px">OK</button></div></div>
+<div id="misP" class="panel"><div class="card" style="max-width:760px"><h2 id="misT">MISSIONS</h2><div class="info" id="misInfo"></div><div id="misGrid"></div><button class="btn blue" id="misBack">OK</button></div></div>
+<div id="resP" class="panel"><div class="card">
+  <h2 id="rT">MISSION COMPLETE</h2><div id="rStars">★★★</div><div class="info" id="rWhy" style="font-size:18px;margin:6px 0"></div>
+  <div class="stat"><span id="rL1">SCORE</span><b id="rS">0</b></div><div class="stat"><span id="rL2">REWARD</span><b id="rC">0</b></div>
+  <div class="row" style="margin-top:14px"><button class="btn green" id="rNext">NEXT ▶</button><button class="btn" id="rAgain">↻</button><button class="btn gray" id="rMenu">MENU</button></div>
+</div></div>
 <div id="pauseP" class="panel"><div class="card"><h2 id="pT">PAUSED</h2><div class="row"><button class="btn" id="pRes">▶</button><button class="btn gray" id="pMenu">MENU</button></div></div></div>
 
 <div id="over" class="panel"><div class="card">
@@ -118,7 +145,7 @@ const $ = id => document.getElementById(id);
 const LS = {get(k, d){ try { const v = localStorage.getItem("wr_" + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
             set(k, v){ try { localStorage.setItem("wr_" + k, JSON.stringify(v)); } catch(e){} }};
 const save = {best:LS.get("best", 0), coins:LS.get("coins", 0), owned:LS.get("owned", [0]), skin:LS.get("skin", 0), muted:LS.get("muted", false),
-              lang:LS.get("lang", null), cam:LS.get("cam", 0), runs:LS.get("runs", 0)};
+              lang:LS.get("lang", null), cam:LS.get("cam", 0), runs:LS.get("runs", 0), mis:LS.get("mis", 0), stars:LS.get("stars", []), daily:LS.get("daily", null), xp:LS.get("xp", 0), badges:LS.get("badges", []), intro:LS.get("intro", 0), quizDay:LS.get("quizDay", "")};
 function persist(){ for (const k in save) LS.set(k, save[k]); }
 if (!save.lang) save.lang = (navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en";
 const TX = {
@@ -127,12 +154,28 @@ const TX = {
      nitro:"NITRO +", ck:"CHECKPOINT", heal:"+1 ❤", crash:"CRASH!", wall:"WALL!", ring:"", paused:"PAUSED", controls:"CONTROLS", select:"SELECT", selected:"SELECTED",
      hint:"Dodge boats, jump the ramps, chain tricks for a bigger multiplier!", combo:"COMBO", cam:"CAMERA", horn:"HONK!", sideflip:"SIDE FLIP!", perfect:"PERFECT LANDING",
      bad:"SLOPPY LANDING", hop:"HOP", day:"", unlock:"UNLOCK", notenough:"Not enough coins",
+     missions:"MISSIONS", endless:"ENDLESS", mok:"MISSION COMPLETE!", mfail:"MISSION FAILED", next:"NEXT ▶", reward:"REWARD", daily:"DAILY TASKS", dailyDone:"DAILY TASK DONE",
+     timeup:"Time is up!", caught:"The police caught you!", wrecked:"Your jetski is wrecked!", target:"Target not reached at the finish.", place:"You didn't finish in the required place.", missed:"Too many gates missed!",
+     pick:"SWIMMER ON BOARD", pkg:"PACKAGE LOADED", drop:"DELIVERED", full:"FULL - find a dock!", gateOk:"GATE ✓", gateMiss:"GATE MISSED!", pos:"PLACE", police:"POLICE", left:"LEFT", finish:"FINISH", misInfo:"Finish a mission to unlock the next one. 3 stars = no damage.",
+     rankUp:"RANK UP!", badge:"BADGE", badges:"BADGES", quiz:"CAPTAIN'S QUIZ", xpTot:"Total XP", correct:"Correct! +10 XP", wrong:"Wrong - the right answer is marked.", quizDone:"Quiz finished", quizAgain:"XP is given once a day.",
+     ch:["Chapter 1 · The Call - Rookie Shore","Chapter 2 · The Trial - Harbor City","Chapter 3 · The Glory - Legend Canal"],
+     intro:"Welcome to Wave City, rookie! I'm Captain Riza. Smugglers left the canals in chaos - swimmers need saving and the police chase anyone too slow. Your first task: finish the Warm-up Lap. If you're ready for the next step, press MISSIONS!",
+     mPre:"{t}: {d}. Ready for the next step? Then go!", mWin:"Well done, captain material! {n} stars. Ready for the next step? Pick the next mission!", mRank:"You are now {r}! Ready for the next step? Keep riding!", mEnd:"Good run! Ready for the next step? Try a mission or beat your record.",
+     o:{rings:"Coins", near:"Razor close", stunt:"Tricks", rescue:"Rescued", deliv:"Delivered", slalom:"Gates", time:"Time", race:"Place", chase:"Police gap", nohit:"No crash"},
      k:[["A D ← →","Steer"],["W ↑ Shift","Nitro boost"],["S ↓","Brake / tight turn (drift)"],["Space","Hop (on water) / Barrel roll (in air)"],["Q","Backflip (in air)"],["E","360 spin (in air)"],["Z X","Side flip left / right (in air)"],["H","Horn"],["C","Change camera"],["P Esc","Pause"],["M","Sound on / off"],["R","Quick restart"],["Enter","Start / continue"],["G","Garage (menu)"],["L","Language TR / EN"]]},
  tr:{play:"▶ OYNA", garage:"GARAJ", keys:"⌨ TUŞLAR", best:"EN İYİ", score:"SKOR", dist:"MESAFE", coins:"ALTIN", tricks:"HAREKET", again:"↻ TEKRAR", menu:"MENÜ",
      revive:"▶ DEVAM ET (REKLAM)", over:"OYUN BİTTİ", newbest:"★ YENİ REKOR! ★", near:"KIL PAYI!", jump:"DALGA ZIPLAMASI", roll:"TAKLA!", flip:"GERİ TAKLA!", spin:"360 DÖNÜŞ!",
      nitro:"NİTRO +", ck:"KONTROL NOKTASI", heal:"+1 ❤", crash:"ÇARPTIN!", wall:"DUVAR!", ring:"", paused:"DURAKLATILDI", controls:"KONTROLLER", select:"SEÇ", selected:"SEÇİLİ",
      hint:"Teknelerden kaç, rampalardan uç, hareketleri zincirle, çarpanı büyüt!", combo:"KOMBO", cam:"KAMERA", horn:"KORNA!", sideflip:"YAN TAKLA!", perfect:"KUSURSUZ İNİŞ",
      bad:"SERT İNİŞ", hop:"ZIPLA", day:"", unlock:"AÇ", notenough:"Yeterli altın yok",
+     missions:"GÖREVLER", endless:"SONSUZ", mok:"GÖREV BAŞARILI!", mfail:"GÖREV BAŞARISIZ", next:"SONRAKİ ▶", reward:"ÖDÜL", daily:"GÜNLÜK GÖREVLER", dailyDone:"GÜNLÜK GÖREV TAMAM",
+     timeup:"Süre doldu!", caught:"Polis seni yakaladı!", wrecked:"Jetski hurdaya döndü!", target:"Finişe hedef tamamlanmadan geldin.", place:"Gereken sırada bitiremedin.", missed:"Çok fazla kapı kaçırdın!",
+     pick:"KAZAZEDE ALINDI", pkg:"PAKET ALINDI", drop:"TESLİM EDİLDİ", full:"DOLU - iskele bul!", gateOk:"KAPI ✓", gateMiss:"KAPI KAÇTI!", pos:"SIRA", police:"POLİS", left:"KALAN", finish:"FİNİŞ", misInfo:"Bir görevi bitirince sonraki açılır. 3 yıldız = hiç hasar almamak.",
+     rankUp:"RÜTBE ATLADIN!", badge:"ROZET", badges:"ROZETLER", quiz:"KAPTAN'IN SINAVI", xpTot:"Toplam XP", correct:"Doğru! +10 XP", wrong:"Yanlış - doğru cevap işaretlendi.", quizDone:"Sınav bitti", quizAgain:"XP günde bir kez verilir.",
+     ch:["Bölüm 1 · Çağrı - Çaylak Kıyısı","Bölüm 2 · Sınav - Liman Şehri","Bölüm 3 · Zafer - Efsane Kanal"],
+     intro:"Dalga Şehri'ne hoş geldin çaylak! Ben Kaptan Rıza. Kaçakçılar kanalları birbirine kattı; kazazedeler kurtarılmayı bekliyor, polis de yavaş kalan herkesi kovalıyor. İlk görevin: Isınma Turu'nu bitir. Bir sonraki adım için hazırsan GÖREVLER'e bas!",
+     mPre:"{t}: {d}. Bir sonraki adım için hazırsan bas gaza!", mWin:"Aferin, kaptanlık sende var! {n} yıldız. Bir sonraki adım için hazırsan sıradaki göreve geç!", mRank:"Artık {r} seviyesindesin! Bir sonraki adım için hazırsan sürmeye devam!", mEnd:"İyi tur! Bir sonraki adım için hazırsan bir görev dene ya da rekorunu kır.",
+     o:{rings:"Altın", near:"Kıl payı", stunt:"Hareket", rescue:"Kurtarılan", deliv:"Teslimat", slalom:"Kapı", time:"Süre", race:"Sıra", chase:"Polis mesafesi", nohit:"Hasarsız"},
      k:[["A D ← →","Yön ver"],["W ↑ Shift","Nitro"],["S ↓","Fren / keskin dönüş (drift)"],["Boşluk","Zıpla (suda) / Takla (havada)"],["Q","Geri takla (havada)"],["E","360 dönüş (havada)"],["Z X","Sola / sağa yan takla (havada)"],["H","Korna"],["C","Kamera değiştir"],["P Esc","Duraklat"],["M","Ses aç / kapat"],["R","Hızlı yeniden başla"],["Enter","Başla / devam"],["G","Garaj (menü)"],["L","Dil TR / EN"]]},
 };
 const T = k => (TX[save.lang] || TX.en)[k];
@@ -145,6 +188,85 @@ const SKINS = [
  {n:{en:"Carbon Night",tr:"Karbon Gece"}, c:[0.07,0.07,0.09], p:2500},
 ];
 
+const MIS = [
+ {ty:"time", L:800, T:40, tr:["Isınma Turu","800 m'yi 40 saniyede bitir"], en:["Warm-up Lap","Finish 800 m in 40 seconds"]},
+ {ty:"rings", L:1200, n:15, tr:["Altın Avı","15 altın topla"], en:["Gold Hunt","Collect 15 coins"]},
+ {ty:"near", L:1500, n:5, tr:["Kıl Payı Ustası","5 kez kıl payı geç"], en:["Razor Master","Make 5 razor-close passes"]},
+ {ty:"rescue", L:1900, n:4, tr:["Cankurtaran","4 kazazedeyi al, kırmızı kurtarma iskelesine bırak"], en:["Lifeguard","Pick up 4 swimmers, drop them at a red rescue dock"]},
+ {ty:"race", L:1600, n:3, need:1, tr:["İlk Yarış","3 rakiple yarış, 1. bitir"], en:["First Race","Race 3 rivals, finish 1st"]},
+ {ty:"slalom", L:1500, n:8, miss:1, tr:["Slalom","Yeşil şamandıraların arasından 8 kez geç (en fazla 1 kaçır)"], en:["Slalom","Pass between green buoys 8 times (miss max 1)"]},
+ {ty:"stunt", L:1700, n:4, tr:["Akrobat","Rampadan uç, havada 4 hareket yap"], en:["Acrobat","Jump the ramps and land 4 air tricks"]},
+ {ty:"deliv", L:2100, n:3, tr:["Kurye","3 paketi al, yeşil iskelelere teslim et"], en:["Courier","Grab 3 packages, deliver them to green docks"]},
+ {ty:"chase", L:1500, sp:1.0, tr:["Polis Kaçışı","1500 m boyunca polise yakalanma"], en:["Police Escape","Don't get caught for 1500 m"]},
+ {ty:"nohit", L:2000, tr:["Kusursuz","2000 m hiç çarpmadan git (1 can)"], en:["Flawless","Ride 2000 m without a crash (1 life)"]},
+ {ty:"time", L:1900, T:58, tr:["Zamana Karşı","1900 m'yi 58 saniyede bitir"], en:["Against the Clock","Finish 1900 m in 58 seconds"]},
+ {ty:"rescue", L:2800, n:7, tr:["Büyük Kurtarma","7 kazazedeyi kurtar"], en:["Big Rescue","Rescue 7 swimmers"]},
+ {ty:"race", L:2600, n:5, need:1, tr:["Şampiyonluk","5 rakiple yarış, 1. ol"], en:["Championship","Race 5 rivals, finish 1st"]},
+ {ty:"deliv", L:3200, n:5, tr:["Ekspres Kurye","5 paket teslim et"], en:["Express Courier","Deliver 5 packages"]},
+ {ty:"chase", L:2600, sp:1.03, tr:["Efsane Kaçış","Hızlı polisten 2600 m kaç"], en:["Legendary Escape","Outrun the fast police for 2600 m"]},
+];
+const DTASK = [
+ {k:"near", n:8, r:60, tr:"8 kez kıl payı geç, korkusuzluğunu göster!", en:"Make 8 razor-close passes - show no fear!"},
+ {k:"tricks", n:5, r:70, tr:"Havada 5 hareket yap, gökyüzü senin sahnen!", en:"Land 5 air tricks - the sky is your stage!"},
+ {k:"rings", n:40, r:60, tr:"40 altın topla, hazine avcısı ol!", en:"Collect 40 coins - be a treasure hunter!"},
+ {k:"dist", n:5000, r:70, tr:"Toplam 5000 m sür, rüzgârı arkana al!", en:"Ride 5000 m in total - feel the wind!"},
+ {k:"nitro", n:4, r:50, tr:"4 nitro tüpü kap, hızın sınırı yok!", en:"Grab 4 nitro cans - no speed limit!"},
+ {k:"jumps", n:6, r:55, tr:"Rampadan 6 kez uç, kanatların var!", en:"Jump 6 ramps - you've got wings!"},
+ {k:"mis", n:2, r:90, tr:"2 görev tamamla, kaptan seninle gurur duyacak!", en:"Complete 2 missions - the captain will be proud!"},
+ {k:"combo", n:6, r:60, tr:"6'lık kombo yap, ritmi yakala!", en:"Reach a 6x combo - catch the rhythm!"},
+ {k:"mult", n:8, r:70, tr:"Çarpanı x8'e çıkar, zirveye tırman!", en:"Push your multiplier to x8 - climb to the top!"},
+ {k:"quiz", n:1, r:40, tr:"Kaptan'ın Sınavı'nı çöz, aklın da hızlı olsun!", en:"Take the Captain's Quiz - keep your mind fast too!"},
+];
+function daily(){
+ const d = new Date(), key = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+ if (!save.daily || save.daily.key !== key){
+  const r = rng(d.getFullYear()*400 + d.getMonth()*32 + d.getDate()), ids = []; while (ids.length < 3){ const i = Math.floor(r()*DTASK.length); if (!ids.includes(i)) ids.push(i); }
+  save.daily = {key, list:ids.map(i => ({i, p:0, done:false}))}; persist();
+ }
+ return save.daily;
+}
+function dailyAdd(k, n){
+ const D = daily(); for (const t of D.list){ const d = DTASK[t.i]; if (t.done || d.k !== k) continue; t.p += n;
+  if (t.p >= d.n){ t.done = true; save.coins += d.r; addXP(5); persist(); if (G.mode === "play") pop(T("dailyDone") + " <b>+5 XP · +" + d.r + " ●</b>", true); SND.ck(); } }
+}
+function dailySet(k, v){ const D = daily(); for (const t of D.list){ const d = DTASK[t.i]; if (!t.done && d.k === k && v > t.p) dailyAdd(k, v - t.p); } }
+// ---- XP, rutbe, rozetler (oyunlastirma)
+const RANKS = [{x:0, tr:"Başlangıç", en:"Beginner"}, {x:400, tr:"Orta", en:"Intermediate"}, {x:1200, tr:"İleri", en:"Advanced"}, {x:2500, tr:"Usta", en:"Master"}];
+const rankOf = x => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (x >= RANKS[i].x) r = i; return r; };
+function addXP(n){ const before = rankOf(save.xp); save.xp += n; persist(); const after = rankOf(save.xp);
+ if (after > before){ const nm = RANKS[after][save.lang]; if (G.mode === "play" || G.mode === "over") pop("⭐ " + T("rankUp") + " <b>" + nm + "</b>", true); SND.ck(); mentorSay(T("mRank").replace("{r}", nm)); } }
+const BADGES = [
+ {id:"first", ic:"🌊", xp:50, tr:["İlk Dalga","1. görevi tamamla"], en:["First Wave","Complete mission 1"]},
+ {id:"razor", ic:"⚡", xp:75, tr:["Kıl Payı Kralı","Tek turda 10 kez kıl payı geç"], en:["Razor King","10 razor-close passes in one run"]},
+ {id:"air", ic:"🌀", xp:100, tr:["Hava Akrobatı","Tek zıplayışta 3 hareket yap"], en:["Sky Acrobat","3 tricks in a single jump"]},
+ {id:"life", ic:"🛟", xp:120, tr:["Cankurtaran","İki kurtarma görevini de bitir"], en:["Lifeguard","Finish both rescue missions"]},
+ {id:"legend", ic:"👑", xp:300, tr:["Efsane Kaptan","15 görevin hepsini bitir"], en:["Legend Captain","Finish all 15 missions"]},
+];
+function badge(id){ if (save.badges.includes(id)) return; const b = BADGES.find(x => x.id === id); save.badges.push(id); persist(); addXP(b.xp);
+ pop("🏅 " + T("badge") + ": <b>" + b.ic + " " + b[save.lang][0] + "</b> +" + b.xp + " XP", true); SND.trick(); }
+function checkBadges(){ if (save.mis >= 1) badge("first"); if ((save.stars[3] || 0) && (save.stars[11] || 0)) badge("life"); if (save.mis >= MIS.length) badge("legend"); }
+// ---- mentor NPC: Kaptan Riza
+let mentorQ = [];
+function mentorSay(txt){ const el = $("npcT"); if (!el) return; el.textContent = txt; $("npc").classList.add("on"); }
+const HINTS = {
+ time:{tr:"İpucu: Nitro'yu düz yollarda kullan, rampalara takılma; çarpmak saniye kaybettirir.", en:"Hint: Use nitro on clear stretches and skip the ramps; every crash costs seconds."},
+ rings:{tr:"İpucu: Altınlar sıralı gelir; çizginin başına erken hizalan, rampa sonrası halkalar havada.", en:"Hint: Coins come in lines; line up early, and ramp rings hang in the air."},
+ near:{tr:"İpucu: Teknenin yanından bir şerit mesafede geç; yanıp sönerken kıl payı sayılmaz.", en:"Hint: Pass about one lane-width from a boat; near-misses don't count while you blink."},
+ rescue:{tr:"İpucu: En fazla 3 kişi taşıyabilirsin; kırmızı ışıklı iskeleye yanaş, bırak.", en:"Hint: You carry up to 3 swimmers; touch a red-light dock to drop them."},
+ race:{tr:"İpucu: Nitro'yu son 400 metreye sakla; rakipler engelden kaçarken yavaşlar.", en:"Hint: Save nitro for the last 400 m; rivals slow down when dodging."},
+ slalom:{tr:"İpucu: Bir sonraki yeşil şamandırayı erken gör; S ile fren yap, keskin dön.", en:"Hint: Spot the next green buoys early; brake with S for a sharper turn."},
+ stunt:{tr:"İpucu: Rampadan çıkar çıkmaz Boşluk/Q/E'ye bas; inmeden hareket bitmeli.", en:"Hint: Press Space/Q/E right after leaving the ramp; finish before landing."},
+ deliv:{tr:"İpucu: Aynı anda 2 paket taşıyabilirsin; yeşil ışık iskelenin yerini gösterir.", en:"Hint: You can carry 2 packages; the green light beam marks the dock."},
+ chase:{tr:"İpucu: Polis senin hızında gelir; çarpmazsan yetişemez, nitro mesafe açar.", en:"Hint: Police match your base speed; avoid crashes and nitro opens the gap."},
+ nohit:{tr:"İpucu: Acele etme; fren (S) ile yavaşlamak çarpmaktan iyidir.", en:"Hint: No rush; braking with S beats crashing."},
+};
+const QUIZ = [
+ {tr:["Jetski kullanırken mutlaka ne giyilmeli?","Can yeleği","Kot ceket","Kask kamerası","Terlik"], en:["What must you always wear on a jetski?","Life jacket","Denim jacket","Helmet camera","Flip-flops"], a:1},
+ {tr:["Suda birini kurtarırken ilk ne yapılır?","Ona doğru hızla dalınır","Can simidi/destek uzatılır","Kıyıya bağırıp gidilir","Fotoğraf çekilir"], en:["Rescuing someone in water, what comes first?","Dive straight at them","Reach out a ring or support","Shout and leave","Take a photo"], a:2},
+ {tr:["Yüzen şamandıralar genelde ne anlatır?","Süs eşyasıdır","Güvenli rota/tehlike işaretidir","Balık yemidir","Yarış bitişidir"], en:["What do floating buoys usually mark?","Decoration","Safe routes or hazards","Fish food","A race finish"], a:2},
+ {tr:["Tekneyi çok yakından geçmek neden tehlikeli?","Dalga ve çarpışma riski","Tekne kızar","Ses çıkar","Hiç tehlikeli değil"], en:["Why is passing a boat very closely dangerous?","Wake and collision risk","The boat gets angry","It's noisy","It's not dangerous"], a:1},
+ {tr:["Wave Rush'ta nitroyu ne doldurur?","Fren yapmak","Kıl payı, takla ve nitro tüpleri","Korna çalmak","Durmak"], en:["What refills nitro in Wave Rush?","Braking","Near-misses, tricks and nitro cans","Honking","Stopping"], a:2},
+];
 // ================================================================ CRAZYGAMES SDK (sadece gercek sunucuda)
 const CG = {ready:false, sdk:null,
  init(){
@@ -457,8 +579,21 @@ const lamp = (() => { const b = new MB(); b.cyl(0, 0, 0, 0.1, 6, 5, C.dark); b.b
 const hill = (() => { const b = new MB(); b.cyl(0, 0, 0, 1, 1, 9, [1,1,1,0.75], 0.05); return b; })();
 const tree = (() => { const b = new MB(); b.cyl(0, 0, 0, 0.25, 2, 6, C.wood); b.sph(0, 3, 0, 1.6, 4, 7, C.leaf); return b; })();
 
+function buoyGMB(){ const b = new MB(); const g = [0.1,0.75,0.25,1]; b.cyl(0, -0.4, 0, 0.62, 1.2, 10, g); b.cyl(0, 0.35, 0, 0.64, 0.22, 10, C.white); b.cyl(0, 0.8, 0, 0.5, 0.7, 10, g, 0.05); b.cyl(0, 1.4, 0, 0.05, 1.6, 4, C.dark); b.box(0.45, 2.7, 0, 0.9, 0.5, 0.05, [0.2,1,0.4,0.3]); return b; }
+function policeMB(){ const b = boatMB([0.96,0.96,0.98,1], [0.1,0.2,0.75,1]); b.box(-0.55, 2.55, 1, 0.8, 0.28, 0.5, [1,0.15,0.1,0.3]); b.box(0.55, 2.55, 1, 0.8, 0.28, 0.5, [0.2,0.45,1,0.3]); b.box(0, 1.0, -1.2, 3.46, 0.4, 1.0, [0.1,0.2,0.75,1]); return b; }
+function swimmerMB(){ const b = new MB(); b.T = M4.trs(0, 0.1, 0, 0, Math.PI/2, 0); b.torus(0.62, 0.2, 14, 6, C.orange); b.T = null;
+ b.box(0, 0.25, 0, 0.42, 0.45, 0.3, [0.9,0.2,0.2]); b.sph(0, 0.66, 0, 0.24, 5, 8, C.skin); b.sph(0, 0.78, 0, 0.25, 3, 8, [1,0.85,0.1,1], 0.6);
+ b.T = M4.trs(0.32, 0.5, 0, 0, 0, -0.45); b.box(0, 0.38, 0, 0.13, 0.75, 0.13, C.skin); b.T = null; b.cyl(0, 2.0, 0, 0.03, 0.7, 6, C.emYel, 0.38); return b; }
+function crateMB(){ const b = new MB(); b.box(0, 0.25, 0, 1.3, 1.1, 1.3, C.wood); b.box(0, 0.25, 0, 1.34, 0.18, 1.34, [1,0.85,0.2,1]); b.box(0, 0.82, 0, 0.6, 0.06, 0.6, [0.1,0.1,0.1]); b.cyl(0, 0.8, 0, 0.05, 5, 4, C.emYel); b.cyl(0, 5.8, 0, 0.03, 0.7, 6, C.emYel, 0.4); return b; }
+function dockMB(rescue){ const b = new MB(); const fc = rescue ? [1,0.2,0.15,0.3] : [0.2,1,0.45,0.3];
+ b.box(0, 0.35, 0, 6, 0.5, 10, C.wood); for (const sx of [-2.6, 2.6]) for (const sz of [-4.4, 4.4]) b.cyl(sx, -2.5, sz, 0.25, 3, 6, C.wood);
+ b.box(0, 0.62, 0, 6.1, 0.06, 0.35, fc); b.box(0, 0.62, 4.9, 6.1, 0.06, 0.25, fc); b.box(0, 0.62, -4.9, 6.1, 0.06, 0.25, fc);
+ b.cyl(0, 0.6, 0, 0.12, 7.5, 6, C.white); b.box(1.0, 7.3, 0, 2.0, 1.3, 0.08, rescue ? C.white : [0.1,0.75,0.3,1]);
+ if (rescue){ b.box(1.0, 7.3, 0.06, 1.3, 0.32, 0.06, [1,0.1,0.1,0.3]); b.box(1.0, 7.3, 0.06, 0.32, 1.0, 0.06, [1,0.1,0.1,0.3]); b.box(1.0, 7.3, -0.06, 1.3, 0.32, 0.06, [1,0.1,0.1,0.3]); b.box(1.0, 7.3, -0.06, 0.32, 1.0, 0.06, [1,0.1,0.1,0.3]); }
+ b.sph(0, 8.4, 0, 0.35, 4, 8, fc); b.cyl(0, 8.8, 0, 0.04, 14, 4, fc); return b; }
 const MESH = {jet:upload(jetskiMB()), boat:upload(boatMB([0.15,0.3,0.8,1], C.blue)), boat2:upload(boatMB([0.9,0.2,0.15,1], C.red)), yacht:upload(boatMB([0.95,0.95,0.95,1], [0.1,0.1,0.12,1])),
- buoy:upload(buoyMB()), barrel:upload(barrelMB()), nitro:upload(nitroMB()), ring:upload(ringMB()), ramp:upload(rampMB()), shadow:upload(shadowMB()), gate:upload(gateMB())};
+ buoy:upload(buoyMB()), barrel:upload(barrelMB()), nitro:upload(nitroMB()), ring:upload(ringMB()), ramp:upload(rampMB()), shadow:upload(shadowMB()), gate:upload(gateMB()),
+ buoyG:upload(buoyGMB()), police:upload(policeMB()), swim:upload(swimmerMB()), crate:upload(crateMB()), dockR:upload(dockMB(true)), dockG:upload(dockMB(false))};
 
 // su izgarasi (yakinda sik, uzakta seyrek)
 const WATER_MESH = (() => {
@@ -589,11 +724,12 @@ const trail = []; // {z,x}
 const keys = {}; const touch = {l:false, r:false, n:false};
 const LANES = [-14, -7, 0, 7, 14];
 
-function spawnRow(z){
+function spawnRow(z, bias){
  const d = clamp(-(z - G.startZ) / 6000, 0, 1), r = Math.random(), lanes = LANES.slice().sort(() => Math.random() - 0.5);
  const add = (o) => { o.passed = false; o.hit = false; ents.push(o); return o; };
  const boatMesh = () => [MESH.boat, MESH.boat2, MESH.yacht][Math.floor(Math.random()*3)];
  const w = [0.26, 0.17, d > 0.15 ? 0.1 : 0, d > 0.25 ? 0.1 + d*0.06 : 0, 0.13, 0.14, 0.07, 0.08];
+ if (bias) for (const k in bias) w[k] *= bias[k];
  let tot = w.reduce((a, b) => a + b, 0), x = r * tot, k = 0; while (k < 7 && x > w[k]) { x -= w[k]; k++; }
  switch (k){
   case 0: { const n = 1 + (Math.random() < d*0.7 ? 1 : 0); for (let i = 0; i < n; i++) add({t:"obs", m:boatMesh(), x:lanes[i], y:0, z:z - i*6, w:1.75, d:4.6, h:3, vz:-(4 + Math.random()*10), vx:0, yaw:0}); break; }
@@ -610,15 +746,64 @@ function spawnRow(z){
  return 26 - 11*d + Math.random()*9;
 }
 
+const RIVC = [[0.1,0.35,0.98],[0.42,0.88,0.12],[0.56,0.2,0.9],[1,0.74,0.12],[0.95,0.95,0.95]];
+function spawnMis(z){
+ const M = G.mis, ty = M.def.ty, add = o => { o.passed = false; o.hit = false; o.vz = o.vz || 0; o.vx = o.vx || 0; o.yaw = o.yaw || 0; ents.push(o); return o; };
+ if (z < M.finishZ + 40 && z > M.finishZ - 40) return 30;
+ if (ty === "slalom"){ add({t:"sg", m:MESH.buoyG, x:(Math.random()*2-1)*(HALF-8), y:0, z:z, w:4.6, d:1, h:0});
+  if (Math.random() < 0.4) spawnRow(z - 15, {4:0, 5:2}); return 34; }
+ if (ty === "rescue" && Math.random() < 0.5){ add({t:"swim", m:MESH.swim, x:LANES[Math.floor(Math.random()*5)] + (Math.random()-0.5)*3, y:0, z:z, w:1, d:1, h:0}); if (Math.random() < 0.5) spawnRow(z - 12, {4:0.3}); return 26; }
+ if (ty === "deliv" && Math.random() < 0.4){ add({t:"crate", m:MESH.crate, x:LANES[Math.floor(Math.random()*5)], y:0, z:z, w:1, d:1, h:0}); if (Math.random() < 0.5) spawnRow(z - 12, {4:0.3}); return 26; }
+ const bias = ty === "rings" ? {5:3.5, 4:1.5} : ty === "stunt" ? {4:4} : ty === "near" ? {0:1.6, 1:1.4, 2:2} : ty === "race" || ty === "chase" ? {6:2} : null;
+ return spawnRow(z, bias);
+}
+function misText(){
+ const M = G.mis; if (!M) return ""; const d = M.def, o = T("o"), ty = d.ty;
+ if (ty === "time") return "⏱ " + Math.max(0, d.T - M.time).toFixed(1) + " s   ·   " + T("left") + " " + Math.max(0, Math.floor(G.pz - M.finishZ)) + " m";
+ if (ty === "race") return "🏁 " + T("pos") + " " + racePos() + "/" + (M.rivals.length + 1) + "   ·   " + T("left") + " " + Math.max(0, Math.floor(G.pz - M.finishZ)) + " m";
+ if (ty === "chase") return "🚨 " + T("police") + ": " + Math.max(0, Math.floor(M.gap)) + " m   ·   " + T("left") + " " + Math.max(0, Math.floor(G.pz - M.finishZ)) + " m";
+ if (ty === "nohit") return "🛡 " + o.nohit + "   ·   " + T("left") + " " + Math.max(0, Math.floor(G.pz - M.finishZ)) + " m";
+ let t = "🎯 " + o[ty] + " " + M.prog + "/" + d.n; if (ty === "slalom") t += "  (✗ " + M.missed + "/" + d.miss + ")";
+ if ((ty === "rescue" || ty === "deliv") && M.carry) t += "  ·  🛟 " + M.carry;
+ return t + "   ·   " + T("left") + " " + Math.max(0, Math.floor(G.pz - M.finishZ)) + " m";
+}
+function racePos(){ const M = G.mis; return 1 + M.rivals.filter(r => r.z < G.pz).length; }
+function endMission(ok, why){
+ const M = G.mis; if (!M || G.mode !== "play") return; G.mode = "over"; CG.stop(); $("touch").classList.remove("on"); $("siren").style.opacity = 0;
+ let stars = 0, reward = 0, xpG = 0;
+ if (ok){
+  stars = M.def.ty === "time" ? (M.def.T - M.time > M.def.T*0.2 ? 3 : M.def.T - M.time > M.def.T*0.08 ? 2 : 1) : (G.hearts >= 3 || M.def.ty === "nohit" ? 3 : G.hearts === 2 ? 2 : 1);
+  const first = save.mis <= M.idx; reward = first ? 60 + M.idx*30 : Math.floor((60 + M.idx*30) * 0.25);
+  const firstXP = save.mis <= M.idx; save.mis = Math.max(save.mis, M.idx + 1); save.stars[M.idx] = Math.max(save.stars[M.idx] || 0, stars); dailyAdd("mis", 1); CG.happy();
+  xpG = (firstXP ? 40 + M.idx*10 : 10) + stars*10; addXP(xpG); checkBadges();
+ }
+ setTimeout(() => mentorSay(ok ? T("mWin").replace("{n}", stars) : HINTS[M.def.ty][save.lang]), ok ? 1300 : 900);
+ save.coins += reward + G.coinsRun; const sc = Math.floor(G.score); if (sc > save.best) save.best = sc; persist();
+ $("rT").textContent = ok ? T("mok") : T("mfail"); $("rT").style.color = ok ? "#4fe07a" : "#ff6a5a";
+ $("rStars").textContent = ok ? "★".repeat(stars) + "☆".repeat(3 - stars) : "☆☆☆";
+ $("rWhy").textContent = (M.def[save.lang] || M.def.en)[0] + (why ? " — " + T(why) : "");
+ $("rS").textContent = sc.toLocaleString(); $("rC").textContent = "+" + (reward + G.coinsRun) + " ●" + (ok ? "  ·  +" + xpG + " XP" : "");
+ $("rNext").style.display = ok && M.idx + 1 < MIS.length ? "inline-block" : "none";
+ if (ok){ SND.ck(); burst(G.px, G.py + 2, G.pz - 4, 60, 10, [1,0.85,0.2,1], 0.7, 10, 1.2); }
+ setTimeout(() => show("resP"), ok ? 1200 : 800);
+}
 function pop(txt, big){ const el = document.createElement("div"); el.className = "pp"; el.innerHTML = txt; if (big) el.style.fontSize = "38px"; const p = $("pop"); p.appendChild(el); while (p.children.length > 3) p.firstChild.remove(); setTimeout(() => el.remove(), 1150); }
-function addMult(n){ G.mult = Math.min(30, G.mult + n); G.multT = 0; }
-function addCombo(){ G.combo++; G.comboT = 3; }
+function addMult(n){ G.mult = Math.min(30, G.mult + n); G.multT = 0; dailySet("mult", G.mult); }
+function addCombo(){ G.combo++; G.comboT = 3; dailySet("combo", G.combo); }
 
-function startRun(){
- hide("menu"); hide("over"); hide("garage"); hide("keysP"); hide("pauseP"); $("hudWrap").style.display = "block"; $("touch").classList.toggle("on", isTouch);
+function startRun(mi){
+ if (typeof mi !== "number") mi = null; G.misIdx = mi; $("npc").classList.remove("on");
+ hide("menu"); hide("over"); hide("misP"); hide("resP"); hide("garage"); hide("keysP"); hide("pauseP"); $("hudWrap").style.display = "block"; $("touch").classList.toggle("on", isTouch);
  G.mode = "play"; G.startZ = G.pz; G.hearts = 3; G.inv = 1.5; G.score = 0; G.mult = 1; G.multT = 0; G.nitro = 35; G.coinsRun = 0; G.dist = 0; G.v = Math.max(G.v, 24);
  G.revived = false; G.tricksRun = 0; G.trick = null; G.combo = 0; G.newBest = false; G.paused = false;
  ents = []; nextSpawnZ = G.pz - 110; G.nextGateZ = G.pz - 500;
+ G.st = {near:0, tricks:0, rings:0, nitro:0, jumps:0};
+ if (mi !== null){ const def = MIS[mi]; G.mis = {idx:mi, def, prog:0, time:0, carry:0, missed:0, gap:99, finishZ:G.pz - def.L, nextDock:G.pz - 200, side:1, rivals:[], police:null, sirT:0};
+  G.nextGateZ = -Infinity; if (def.ty === "nohit") G.hearts = 1;
+  if (def.ty === "race") for (let i = 0; i < def.n; i++) G.mis.rivals.push({x:LANES[(i*2 + 1) % 5], tx:LANES[(i*2 + 1) % 5], z:G.pz - 6 - i*5, v:G.v, f:0.95 + i*(0.1/def.n) + (mi > 6 ? 0.03 : 0), c:RIVC[i % RIVC.length], lt:0});
+  if (def.ty === "chase") G.mis.police = {z:G.pz + 45, x:G.px};
+  pop("<b>" + def[save.lang][0] + "</b><br><span style='font-size:20px'>" + def[save.lang][1] + "</span>", true); $("npc").classList.remove("on");
+ } else G.mis = null;
  save.runs++; persist(); SND.init(); CG.start();
 }
 function gameOver(){
@@ -627,11 +812,12 @@ function gameOver(){
  $("oS").textContent = sc.toLocaleString(); $("oB").textContent = save.best.toLocaleString(); $("oD").textContent = Math.floor(G.dist) + " m";
  $("oC").textContent = "+" + G.coinsRun; $("oK").textContent = G.tricksRun; $("oNew").style.display = G.newBest ? "block" : "none"; $("oNew").textContent = T("newbest");
  $("bRevive").style.display = !G.revived && CG.ready ? "inline-block" : "none";
+ addXP(Math.floor(G.dist / 100)); setTimeout(() => mentorSay(T("mEnd")), 1000);
  setTimeout(() => show("over"), 900);
 }
 function revive(){ CG.ad("rewarded", () => { G.revived = true; G.mode = "play"; G.hearts = 2; G.inv = 2.5; hide("over"); $("touch").classList.toggle("on", isTouch); ents = ents.filter(e => e.z < G.pz - 40 || e.t !== "obs"); CG.start(); }, () => {}); }
-function retry(){ SND.click(); if (save.runs > 1) CG.ad("midgame", startRun, startRun); else startRun(); }
-function toMenu(){ hide("over"); hide("pauseP"); G.mode = "menu"; G.paused = false; CG.stop(); ents = []; $("hudWrap").style.display = "none"; $("touch").classList.remove("on"); show("menu"); refreshMenu(); }
+function retry(){ SND.click(); const mi = G.misIdx, go = () => startRun(mi); hide("resP"); if (save.runs > 1) CG.ad("midgame", go, go); else go(); }
+function toMenu(){ hide("over"); hide("pauseP"); hide("resP"); G.mis = null; $("siren").style.opacity = 0; G.mode = "menu"; G.paused = false; CG.stop(); ents = []; $("hudWrap").style.display = "none"; $("touch").classList.remove("on"); show("menu"); refreshMenu(); }
 function pause(on){ if (G.mode !== "play") return; G.paused = on; if (on){ show("pauseP"); CG.stop(); } else { hide("pauseP"); CG.start(); } }
 
 function hit(e){
@@ -640,7 +826,7 @@ function hit(e){
  SND.crash(); burst(G.px, G.py + 0.8, G.pz - 1, 30, 9, [1,1,1,0.9], 0.8, 8); burst(G.px, G.py + 0.8, G.pz - 1, 14, 7, [1,0.6,0.2,0.9], 0.5, 6);
  pop(T("crash")); $("flash").style.opacity = 1; setTimeout(() => $("flash").style.opacity = 0, 220);
  if (navigator.vibrate) try { navigator.vibrate(120); } catch(e){}
- if (G.hearts <= 0) gameOver();
+ if (G.hearts <= 0){ if (G.mis) endMission(false, "wrecked"); else gameOver(); }
 }
 function startTrick(kind){
  if (!G.air || G.trick || G.mode !== "play") return; G.trick = kind; G.trickP = 0; G.lastTrick = TRICK_NAME[kind];
@@ -653,7 +839,7 @@ function land(){
   G.trick = null; G.mult = Math.max(1, Math.floor(G.mult/2)); G.v *= 0.75; pop(T("bad")); SND.splash(0.5);
  } else if (G.airT > 0.8){ bonus = Math.floor((250 + G.airT*300) * G.mult); msg = T("jump") + " <b>+" + bonus + "</b>"; addMult(1); addCombo(); SND.splash(0.4); }
  else SND.splash(0.2);
- if (G.trickN > 0){ const tb = Math.floor(G.trickN * 700 * G.mult); bonus += tb; msg = (G.trickN > 1 ? "x" + G.trickN + " " : "") + T("perfect") + " <b>+" + tb + "</b>"; addMult(G.trickN); G.tricksRun += G.trickN; for (let i = 0; i < G.trickN; i++) addCombo(); G.nitro = Math.min(100, G.nitro + 12*G.trickN); }
+ if (G.trickN > 0){ const tb = Math.floor(G.trickN * 700 * G.mult); bonus += tb; msg = (G.trickN > 1 ? "x" + G.trickN + " " : "") + T("perfect") + " <b>+" + tb + "</b>"; addMult(G.trickN); G.tricksRun += G.trickN; if (G.trickN >= 3) badge("air"); dailyAdd("tricks", G.trickN); if (G.mis && G.mis.def.ty === "stunt") G.mis.prog += G.trickN; for (let i = 0; i < G.trickN; i++) addCombo(); G.nitro = Math.min(100, G.nitro + 12*G.trickN); }
  G.trickN = 0; G.score += bonus; if (msg) pop(msg);
  for (let i = 0; i < 24; i++){ const a = i/24*Math.PI*2; emit(G.px + Math.cos(a)*1.2, G.py, G.pz + Math.sin(a)*1.8, Math.cos(a)*5, 3 + Math.random()*4, Math.sin(a)*5 - G.v*0.3, 0.7, 0.7, 1, 1, 1, 0.85); }
 }
@@ -680,7 +866,7 @@ function update(dt){
  G.px += G.vx * dt;
  const lim = HALF - 1.6;
  if (Math.abs(G.px) > lim){ G.px = Math.sign(G.px) * lim; if (play && Math.abs(G.vx) > 6){ G.v *= 0.93; G.shake = 0.25; burst(G.px, G.py + 0.5, G.pz, 8, 5, [1,1,1,0.9], 0.5, 5, 0.5); SND.splash(0.25); } G.vx *= -0.3; }
- G.pz -= G.v * dt; if (play) G.dist += G.v * dt;
+ G.pz -= G.v * dt; if (play){ G.dist += G.v * dt; G.dAcc = (G.dAcc || 0) + G.v * dt; if (G.dAcc > 50){ dailyAdd("dist", Math.floor(G.dAcc)); G.dAcc = 0; } }
  // dikey
  const wh = waveH(G.px, G.pz, G.t);
  if (G.air){
@@ -709,7 +895,28 @@ function update(dt){
   G.comboT -= dt; if (G.comboT <= 0) G.combo = 0;
   G.score += G.v * dt * G.mult;
   G.nitro = Math.min(100, G.nitro + dt * 1.2);
-  while (nextSpawnZ > G.pz - 560) nextSpawnZ -= spawnRow(nextSpawnZ);
+  while (nextSpawnZ > G.pz - 560) nextSpawnZ -= G.mis ? spawnMis(nextSpawnZ) : spawnRow(nextSpawnZ);
+  if (G.mis){ const M = G.mis, ty = M.def.ty; M.time += dt;
+   if ((ty === "rescue" || ty === "deliv") && M.nextDock > G.pz - 560 && M.nextDock > M.finishZ + 30){ M.side = -M.side;
+    ents.push({t:"dock", m:ty === "rescue" ? MESH.dockR : MESH.dockG, x:M.side*(HALF - 3.4), y:0, z:M.nextDock, w:3, d:5, h:0, vz:0, vx:0, yaw:0, passed:false, hit:false}); M.nextDock -= 230; }
+   if (M.police){ const P = M.police, gp = P.z - G.pz; P.z -= base * M.def.sp * (gp > 70 ? 1.2 : 1) * dt; P.x += (G.px - P.x) * Math.min(1, dt*1.5); M.gap = P.z - G.pz;
+    const near = clamp(1 - (M.gap - 5) / 35, 0, 1); $("siren").style.background = Math.floor(G.t*5) % 2 ? "radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(255,30,30,.55))" : "radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(30,80,255,.55))"; $("siren").style.opacity = near;
+    M.sirT -= dt; if (M.sirT <= 0){ M.sirT = 0.42; SND.tone(Math.floor(G.t*2.4) % 2 ? 950 : 700, 0.38, "square", 0.02 + near*0.05); }
+    if (M.gap < 4.5){ $("siren").style.opacity = 0; endMission(false, "caught"); return; } }
+   for (const r of M.rivals){ const rb = r.z - G.pz, f = r.f * (rb > 45 ? 1.12 : rb < -60 ? 0.92 : 1);
+    r.v += (base*f - r.v) * Math.min(1, dt*0.8); r.z -= r.v*dt; r.lt -= dt;
+    if (r.lt <= 0){ r.lt = 0.25; const blk = L => ents.some(e => e.t === "obs" && e.z < r.z + 2 && e.z > r.z - 38 && Math.abs(e.x - L) < e.w + 1.7);
+     if (blk(r.tx)){ let best = r.tx, bd = 1e9; for (const L of LANES) if (!blk(L) && Math.abs(L - r.x) < bd){ bd = Math.abs(L - r.x); best = L; } r.tx = best; } }
+    r.x += (r.tx - r.x) * Math.min(1, dt*2.6);
+    if (Math.abs(r.x - G.px) < 1.5 && Math.abs(r.z - G.pz) < 2.6){ const sg = Math.sign(G.px - r.x) || 1; G.vx = sg*11; r.x -= sg*0.6; G.shake = 0.25; SND.noise(0.18, 0.25, "lowpass", 900); }
+    if (Math.random() < r.v*dt*0.4) emit(r.x + (Math.random()-0.5)*0.8, 0.3, r.z + 1.4, (Math.random()-0.5)*4, 3 + Math.random()*3, -r.v*0.2, 0.5, 0.4, 1, 1, 1, 0.7); }
+   if (ty === "time" && M.time > M.def.T){ endMission(false, "timeup"); return; }
+   if (ty === "slalom" && M.missed > M.def.miss){ endMission(false, "missed"); return; }
+   if (G.pz < M.finishZ){ let ok = true, why = "";
+    if (["rings","near","stunt","rescue","deliv","slalom"].includes(ty)){ ok = M.prog >= M.def.n; why = "target"; }
+    if (ty === "race"){ ok = racePos() <= M.def.need; why = "place"; }
+    endMission(ok, ok ? "" : why); return; }
+  }
   if (G.pz < G.nextGateZ){ G.nextGateZ -= 600; const b = Math.floor(1000 * G.mult); G.score += b; pop(T("ck") + " <b>+" + b + "</b>", true); SND.ck(); if (G.hearts < 3){ G.hearts++; pop(T("heal")); } }
  }
  // varliklar
@@ -722,16 +929,24 @@ function update(dt){
   if (e.t === "obs"){
    if (dx < e.w + 0.75 && dz < e.d + 1.2 && G.py < e.h){ hit(e); continue; }
    if (!e.passed && G.pz < e.z - e.d - 0.5){ e.passed = true; const gap = dx - e.w - 0.6;
-    if (gap < 1.9 && G.inv <= 0){ addMult(1); addCombo(); const b = Math.floor(150 * G.mult); G.score += b; G.nitro = Math.min(100, G.nitro + 8); pop(T("near") + " <b>+" + b + "</b>"); SND.near(); } }
+    if (gap < 1.9 && G.inv <= 0){ addMult(1); addCombo(); const b = Math.floor(150 * G.mult); G.score += b; G.nitro = Math.min(100, G.nitro + 8); pop(T("near") + " <b>+" + b + "</b>"); SND.near(); G.st.near++; if (G.st.near >= 10) badge("razor"); dailyAdd("near", 1); if (G.mis && G.mis.def.ty === "near") G.mis.prog++; } }
   } else if (e.t === "ring"){
-   if (dx < 1.6 && dz < 1.5 && Math.abs(G.py + 0.9 - e.y) < 1.8){ e.hit = true; G.coinsRun++; addCombo(); G.score += 50 * G.mult; G.multT = Math.min(G.multT, 3); SND.ring(); burst(e.x, e.y, e.z, 16, 5, [1,0.85,0.2,1], 0.45, 3, 0.6); }
+   if (dx < 1.6 && dz < 1.5 && Math.abs(G.py + 0.9 - e.y) < 1.8){ e.hit = true; G.coinsRun++; G.st.rings++; dailyAdd("rings", 1); if (G.mis && G.mis.def.ty === "rings") G.mis.prog++; addCombo(); G.score += 50 * G.mult; G.multT = Math.min(G.multT, 3); SND.ring(); burst(e.x, e.y, e.z, 16, 5, [1,0.85,0.2,1], 0.45, 3, 0.6); }
   } else if (e.t === "nitro"){
-   if (dx < 1.5 && dz < 1.6){ e.hit = true; G.nitro = Math.min(100, G.nitro + 40); pop(T("nitro") + "40"); SND.boost(); burst(e.x, 1, e.z, 20, 6, [0.3,0.9,1,1], 0.5, 4, 0.6); }
+   if (dx < 1.5 && dz < 1.6){ e.hit = true; G.nitro = Math.min(100, G.nitro + 40); dailyAdd("nitro", 1); pop(T("nitro") + "40"); SND.boost(); burst(e.x, 1, e.z, 20, 6, [0.3,0.9,1,1], 0.5, 4, 0.6); }
+  } else if (e.t === "swim" || e.t === "crate"){
+   const cap = e.t === "swim" ? 3 : 2;
+   if (!G.air && dx < 2.5 && dz < 2.8 && G.mis){ if (G.mis.carry >= cap){ if (!e.warn){ e.warn = true; pop(T("full")); } } else { e.hit = true; G.mis.carry++; pop(T(e.t === "swim" ? "pick" : "pkg") + " (" + G.mis.carry + "/" + cap + ")"); SND.ring(); burst(e.x, 1, e.z, 14, 4, [1,0.8,0.3,1], 0.45, 4, 0.6); } }
+  } else if (e.t === "dock"){
+   if (dx < 6 && dz < 7 && G.mis && G.mis.carry > 0){ const n = G.mis.carry; G.mis.prog += n; G.mis.carry = 0; const b = Math.floor(400 * n * G.mult); G.score += b; addMult(n); pop(T("drop") + " x" + n + " <b>+" + b + "</b>", true); SND.ck(); burst(e.x, 2, e.z, 40, 7, [0.4,1,0.6,1], 0.6, 8, 1); }
+  } else if (e.t === "sg"){
+   if (!e.passed && G.pz < e.z){ e.passed = true; if (Math.abs(G.px - e.x) < e.w - 0.5){ G.mis.prog++; const b = Math.floor(200 * G.mult); G.score += b; addMult(1); pop(T("gateOk") + " <b>+" + b + "</b>"); SND.ring(); } else { G.mis.missed++; pop(T("gateMiss")); SND.tone(220, 0.3, "square", 0.08); } }
   } else if (e.t === "ramp"){
-   if (!G.air && dx < e.w + 0.3 && G.pz < e.z + e.d && G.pz > e.z - e.d){ G.air = true; G.vy = 10 + G.v*0.11; G.airT = 0; e.hit = true; SND.jump(); }
+   if (!G.air && dx < e.w + 0.3 && G.pz < e.z + e.d && G.pz > e.z - e.d){ G.air = true; G.vy = 10 + G.v*0.11; G.airT = 0; e.hit = true; SND.jump(); dailyAdd("jumps", 1); }
   }
  }
  ents = ents.filter(e => e.z < G.pz + 40 && !(e.hit && e.t !== "obs" && e.t !== "ramp"));
+ if (G.mode !== "play") $("siren").style.opacity = 0;
  // parcaciklar
  for (let i = PS.length - 1; i >= 0; i--){ const p = PS[i]; p.life -= dt; if (p.life <= 0){ PS.splice(i, 1); continue; } p.vy -= p.grav*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.z += p.vz*dt; p.size += p.grow*dt; }
  SND.update();
@@ -778,6 +993,9 @@ function render(dt){
  if (G.mode === "play" || G.mode === "over") for (let gz = G.nextGateZ; gz > G.pz - 800; gz -= 600) draw(MESH.gate, M4.trs(0, 0, gz, 0, 0, 0));
  for (const e of ents){
   if (e.hit && e.t !== "obs" && e.t !== "ramp") continue; if (e.z < G.pz - 760) continue;
+  if (e.t === "sg"){ for (const sx of [-1, 1]) draw(e.m, M4.trs(e.x + sx*e.w, waveH(e.x + sx*e.w, e.z, G.t)*0.8, e.z, sx > 0 ? Math.PI : 0, 0, 0)); continue; }
+  if (e.t === "swim" || e.t === "crate"){ draw(e.m, M4.trs(e.x, waveH(e.x, e.z, G.t)*0.9 - 0.1, e.z, G.t*0.6 + e.x, 0, Math.sin(G.t*2 + e.z)*0.1)); continue; }
+  if (e.t === "dock"){ draw(e.m, M4.trs(e.x, 0, e.z, e.x > 0 ? Math.PI : 0, 0, 0)); continue; }
   const bob = e.t === "obs" ? waveH(e.x, e.z, G.t) * 0.8 : 0;
   draw(e.m, M4.trs(e.x, e.y + bob, e.z, e.yaw, e.t === "obs" ? Math.sin(G.t*1.5 + e.z)*0.04 : 0, e.t === "obs" ? Math.sin(G.t*1.2 + e.x)*0.05 : 0));
  }
@@ -786,6 +1004,12 @@ function render(dt){
   let rr = G.roll, pp = G.pitch + (G.air ? -G.vy*0.025 : 0), yy = -G.vx*0.012;
   if (G.trick){ const a = G.trickP * Math.PI*2; if (G.trick === "roll") rr += a; else if (G.trick === "flip") pp += a; else if (G.trick === "spin") yy += a; else if (G.trick === "sideL") rr -= a; else if (G.trick === "sideR") rr += a; }
   draw(MESH.jet, M4.trs(G.px, G.py, G.pz, yy, pp, rr));
+ }
+ if (G.mis){ const M = G.mis;
+  if (M.finishZ > G.pz - 800){ gl.uniform3f(LIT.u.uTint, 0.75, 1.15, 0.8); draw(MESH.gate, M4.trs(0, 0, M.finishZ, 0, 0, 0)); gl.uniform3f(LIT.u.uTint, 1, 1, 1); }
+  for (const r of M.rivals){ if (r.z > G.pz + 12 || r.z < G.pz - 700) continue; gl.uniform3fv(LIT.u.uPaint, r.c); draw(MESH.jet, M4.trs(r.x, waveH(r.x, r.z, G.t) + 0.15, r.z, (r.tx - r.x)*-0.03, 0, -(r.tx - r.x)*0.05)); }
+  gl.uniform3fv(LIT.u.uPaint, SKINS[save.skin].c);
+  if (M.police && M.police.z < G.pz + 14) draw(MESH.police, M4.trs(M.police.x, waveH(M.police.x, M.police.z, G.t)*0.8, M.police.z, 0, 0, 0));
  }
  // su
  gl.useProgram(WATER.p); setCommon(WATER, pal, vp);
@@ -818,7 +1042,7 @@ function hud(){
  setTxt("mult", "x" + G.mult); setTxt("hearts", "❤".repeat(Math.max(0, G.hearts)) + "♡".repeat(Math.max(0, 3 - G.hearts)));
  setTxt("coins", "● " + (save.coins + G.coinsRun)); setTxt("dist", Math.floor(G.dist) + " m");
  $("spd").firstChild.nodeValue = Math.floor(G.v * 3.6); $("nitro").style.width = G.nitro + "%";
- setTxt("combo", G.combo > 1 ? T("combo") + " " + G.combo : "");
+ setTxt("combo", G.combo > 1 ? T("combo") + " " + G.combo : ""); setTxt("mObj", misText());
  $("boostfx").style.opacity = G.boosting ? 1 : 0;
 }
 function refreshMenu(){
@@ -830,7 +1054,32 @@ function refreshMenu(){
  $("tJ").textContent = save.lang === "tr" ? "ZIPLA" : "JUMP"; $("tT").textContent = save.lang === "tr" ? "TAKLA" : "TRICK";
  $("keys").innerHTML = T("k").map(([k, d]) => "<div>" + k.split(" ").map(x => "<kbd>" + x + "</kbd>").join("") + "</div><span>" + d + "</span>").join("");
  $("bSound").textContent = save.muted ? "🔇" : "🔊";
+ const rk = rankOf(save.xp), nx = RANKS[rk + 1]; $("rank").innerHTML = "⭐ <b>" + RANKS[rk][save.lang] + "</b> · " + save.xp + " XP" + (nx ? " / " + nx.x + " → " + nx[save.lang] : "") + ' · 🏅 ' + save.badges.length + '/5<div class="bar"><i style="width:' + (nx ? Math.min(100, (save.xp - RANKS[rk].x) / (nx.x - RANKS[rk].x) * 100) : 100) + '%"></i></div>';
+ $("npcN").textContent = save.lang === "tr" ? "Kaptan Rıza" : "Captain Riza";
+ $("bMis").textContent = "🎯 " + T("missions") + " (" + Math.min(save.mis, MIS.length) + "/" + MIS.length + ")"; $("daily").innerHTML = dailyHTML();
+ $("rNext").textContent = T("next"); $("rMenu").textContent = T("menu"); $("rL1").textContent = T("score"); $("rL2").textContent = T("reward");
 }
+function dailyHTML(){ const D = daily(); return "<h3>📅 " + T("daily") + "</h3>" + D.list.map(t => { const d = DTASK[t.i]; return '<div class="dl' + (t.done ? " ok" : "") + '"><span>' + (t.done ? "✔ " : "• ") + d[save.lang] + '</span><span>' + (t.done ? "+" + d.r + " ●" : Math.min(t.p, d.n) + "/" + d.n) + '</span></div>'; }).join(""); }
+function misPanel(){
+ hide("menu"); show("misP"); $("misT").textContent = T("missions"); $("misInfo").textContent = T("misInfo");
+ $("misGrid").innerHTML = MIS.map((m, i) => { const lock = i > save.mis, st = save.stars[i] || 0;
+  return (i % 5 === 0 ? '<div class="chh">' + T("ch")[i/5] + '</div>' : '') + '<div class="mc' + (lock ? " lock" : "") + '" data-i="' + i + '"><b>' + (lock ? "🔒" : i + 1) + '</b>' + m[save.lang][0] + '<div class="st">' + "★".repeat(st) + "☆".repeat(3 - st) + '</div></div>'; }).join("");
+ for (const el of document.querySelectorAll(".mc")) el.onclick = () => { const i = +el.dataset.i; if (i > save.mis) return; SND.click(); startRun(i); };
+}
+function badgePanel(){ hide("menu"); show("badP"); $("badT").textContent = T("badges");
+ const L = save.lang === "tr" ? ["Rozet","Kazanma şartı","XP bonusu"] : ["Badge","How to earn","XP bonus"];
+ $("badTab").innerHTML = "<tr><th>" + L.join("</th><th>") + "</th></tr>" + BADGES.map(b => '<tr class="' + (save.badges.includes(b.id) ? "" : "no") + '"><td>' + b.ic + " " + b[save.lang][0] + (save.badges.includes(b.id) ? " ✔" : "") + "</td><td>" + b[save.lang][1] + "</td><td>+" + b.xp + " XP</td></tr>").join(""); }
+let QS = null;
+function quizPanel(){ hide("menu"); show("quizP"); $("qT").textContent = T("quiz"); QS = {i:0, xp:0, lock:false}; quizQ(); }
+function quizQ(){ const q = QUIZ[QS.i], L = q[save.lang]; $("qQ").textContent = (QS.i + 1) + "/5 · " + L[0]; $("qI").textContent = T("xpTot") + ": " + QS.xp; $("qBack").style.display = "none";
+ $("qO").innerHTML = [1,2,3,4].map(k => '<button class="qo" data-k="' + k + '">' + "ABCD"[k-1] + ") " + L[k] + "</button>").join("");
+ for (const el of document.querySelectorAll(".qo")) el.onclick = () => { if (QS.lock) return; QS.lock = true; const k = +el.dataset.k, ok = k === q.a;
+  el.classList.add(ok ? "ok" : "bad"); if (!ok) document.querySelector('.qo[data-k="' + q.a + '"]').classList.add("ok"); if (ok){ QS.xp += 10; SND.ring(); } else SND.tone(200, 0.25, "square", 0.08);
+  $("qI").textContent = (ok ? T("correct") : T("wrong")) + " · " + T("xpTot") + ": " + QS.xp;
+  setTimeout(() => { QS.lock = false; QS.i++; if (QS.i < QUIZ.length) quizQ(); else quizEnd(); }, 1100); }; }
+function quizEnd(){ const today = daily().key, give = save.quizDay !== today; $("qQ").textContent = T("quizDone") + " 🎉"; $("qO").innerHTML = "";
+ $("qI").innerHTML = "<b style='font-size:26px;color:#ffd23a'>" + T("xpTot") + ": " + QS.xp + " XP</b>" + (give ? "" : "<br>" + T("quizAgain")); $("qBack").style.display = "inline-block";
+ if (give){ save.quizDay = today; persist(); addXP(QS.xp); dailyAdd("quiz", 1); } }
 function garage(){
  hide("menu"); show("garage"); $("gCoins").textContent = "● " + save.coins;
  $("skins").innerHTML = SKINS.map((s, i) => { const own = save.owned.includes(i), c = s.c.map(v => Math.round(v*255)).join(",");
@@ -845,6 +1094,14 @@ $("gBack").onclick = () => { SND.click(); hide("garage"); show("menu"); refreshM
 $("bKeys").onclick = () => { SND.init(); SND.click(); hide("menu"); show("keysP"); };
 $("kBack").onclick = () => { SND.click(); hide("keysP"); if (G.mode === "menu") show("menu"); };
 $("bLang").onclick = () => { save.lang = save.lang === "tr" ? "en" : "tr"; persist(); refreshMenu(); SND.click(); };
+$("bMis").onclick = () => { SND.init(); SND.click(); misPanel(); };
+$("bBadges").onclick = () => { SND.init(); SND.click(); badgePanel(); }; $("badBack").onclick = () => { SND.click(); hide("badP"); show("menu"); refreshMenu(); };
+$("bQuiz").onclick = () => { SND.init(); SND.click(); quizPanel(); }; $("qBack").onclick = () => { SND.click(); hide("quizP"); show("menu"); refreshMenu(); };
+$("npcX").onclick = () => $("npc").classList.remove("on");
+$("misBack").onclick = () => { SND.click(); hide("misP"); show("menu"); refreshMenu(); };
+for (const id of ["rMenu","bMenu","pMenu"]) $(id).addEventListener("click", () => setTimeout(() => mentorSay(T("mEnd")), 300));
+$("rNext").onclick = () => { SND.click(); hide("resP"); const n = G.misIdx + 1, go = () => startRun(n); CG.ad("midgame", go, go); };
+$("rAgain").onclick = retry; $("rMenu").onclick = () => { SND.click(); toMenu(); };
 $("bAgain").onclick = retry; $("bMenu").onclick = () => { SND.click(); toMenu(); }; $("bRevive").onclick = () => { SND.click(); revive(); };
 $("pRes").onclick = () => pause(false); $("pMenu").onclick = () => { SND.click(); toMenu(); };
 $("bSound").onclick = () => { SND.init(); SND.setMute(!save.muted); }; $("bPause").onclick = () => { if (G.mode === "play") pause(!G.paused); };
@@ -859,13 +1116,13 @@ addEventListener("keydown", e => {
  if (G.mode === "play" && !G.paused){
   if (TRICK_KEYS[e.code]){ if (G.air) startTrick(TRICK_KEYS[e.code]); else if (e.code === "Space") hop(); }
   if (e.code === "KeyH"){ SND.horn(); pop(T("horn")); }
-  if (e.code === "KeyR"){ G.hearts = 0; G.mode = "over"; CG.stop(); retry(); }
+  if (e.code === "KeyR"){ G.mode = "over"; CG.stop(); retry(); }
  }
  if (e.code === "KeyP" || e.code === "Escape"){ if (G.mode === "play") pause(!G.paused); }
  if (e.code === "KeyM") SND.setMute(!save.muted);
  if (e.code === "KeyC"){ save.cam = (save.cam + 1) % CAMS.length; persist(); if (G.mode === "play") pop(T("cam") + " " + (save.cam + 1)); }
  if (e.code === "KeyL"){ save.lang = save.lang === "tr" ? "en" : "tr"; persist(); refreshMenu(); }
- if (e.code === "Enter"){ if (G.mode === "menu" && $("menu").classList.contains("on")) startRun(); else if (G.mode === "over" && $("over").classList.contains("on")) retry(); else if (G.paused) pause(false); }
+ if (e.code === "Enter"){ if (G.mode === "menu" && $("menu").classList.contains("on")) startRun(); else if (G.mode === "over" && ($("over").classList.contains("on") || $("resP").classList.contains("on"))) retry(); else if (G.paused) pause(false); }
  if (e.code === "KeyG" && G.mode === "menu") garage();
 });
 addEventListener("keyup", e => { keys[e.code] = false; });
@@ -889,8 +1146,8 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 for (let i = 0; i < 16; i++) updateChunks(G.pz);
-refreshMenu(); CG.init();
-window.__WR = {G, keys, save, MESH, startRun, hop, startTrick, get ents_(){ return ents; }, SND};
+refreshMenu(); CG.init(); setTimeout(() => { mentorSay(T("intro")); if (!save.intro){ save.intro = 1; persist(); } }, 900);
+window.__WR = {G, keys, save, MESH, MIS, startRun, hop, startTrick, get ents_(){ return ents; }, SND};
 requestAnimationFrame(frame);
 </script>
 </body></html>
