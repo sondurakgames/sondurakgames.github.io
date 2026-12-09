@@ -7,7 +7,7 @@
 <style>
 :root{--neon-pink:#ff2a85;--neon-cyan:#00f3ff;--neon-gold:#ffcc00;--bg-dark:#090a0f;--panel-bg:rgba(18,22,33,.92);--border-glow:rgba(0,243,255,.3);--text-main:#e6edf3;--text-muted:#8b949e}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top right,#1b102c,var(--bg-dark) 60%);color:var(--text-main);line-height:1.6;overflow-x:hidden;min-height:100vh}
+body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#09090f;color:var(--text-main);line-height:1.6;overflow-x:hidden;min-height:100vh}
 @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,3px)}}
 .shake-fx{animation:shake .4s ease-in-out}
 @keyframes sirenPulse{0%,100%{box-shadow:inset 0 0 0 transparent}25%{box-shadow:inset 0 0 90px rgba(255,0,55,.65)}75%{box-shadow:inset 0 0 90px rgba(0,140,255,.65)}}
@@ -15,7 +15,7 @@ body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:radial-
 #fxLayer.siren-active{animation:sirenPulse .8s infinite}
 #fxLayer.bullet{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,20,40,.75));backdrop-filter:grayscale(.6) contrast(1.15)}
 #fxLayer.flash{background:rgba(255,255,255,.75);transition:background .5s}
-header{background:linear-gradient(180deg,rgba(255,42,133,.18) 0%,rgba(9,10,15,.95) 100%);border-bottom:2px solid var(--neon-pink);padding:35px 20px;text-align:center;position:relative}
+header{background:linear-gradient(180deg,rgba(255,42,133,.10) 0%,rgba(9,10,15,.55) 100%);border-bottom:2px solid var(--neon-pink);padding:35px 20px;text-align:center;position:relative}
 .server-badge{display:inline-block;background:rgba(0,243,255,.15);border:1px solid var(--neon-cyan);color:var(--neon-cyan);padding:4px 14px;border-radius:20px;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
 h1{font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 18px rgba(255,42,133,.7)}
 h1 span{color:var(--neon-cyan)}
@@ -80,14 +80,67 @@ footer{text-align:center;color:var(--text-muted);font-size:.8rem;padding:30px 20
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1117;border:1px solid var(--neon-cyan);color:#fff;padding:10px 18px;border-radius:8px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:600}
 .toast.on{opacity:1}
 @media(max-width:600px){.hud-bar{position:static}}
+#cityBg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;display:block}body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,10,15,.25),rgba(9,10,15,.72) 45%,rgba(9,10,15,.85));pointer-events:none}.play3d{display:inline-block;margin-top:16px;padding:12px 28px;border-radius:30px;background:linear-gradient(90deg,#ff2a85,#00f3ff);color:#09090f;font-weight:800;letter-spacing:2px;text-decoration:none;box-shadow:0 0 24px rgba(255,42,133,.6)}.play3d:hover{transform:scale(1.05)}
 </style>
 </head>
 <body>
+<canvas id="cityBg" aria-hidden="true"></canvas>
+<script>
+(function(){
+const cv=document.getElementById('cityBg');const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+if(!gl){cv.remove();return;}
+const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const fs=`precision highp float;uniform vec2 R;uniform float T,W,F;
+float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float sdB(vec3 p,vec3 b){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.);}
+float bh(vec2 c){return 6.+pow(h1(c),2.)*34.;}
+float map(vec3 p){vec2 c=floor(p.xz/10.);vec2 l=mod(p.xz,10.)-5.;float d=p.y;
+ if(abs(c.x+.5)>1.){float h=bh(c);d=min(d,sdB(vec3(l.x,p.y-h*.5,l.y),vec3(3.6,h*.5,3.6)));}
+ return d;}
+float cx(vec3 p,vec3 rd){vec2 l=mod(p.xz,10.);vec2 tt=(step(0.,rd.xz)*10.-l)/(rd.xz+sign(rd.xz)*1e-4+1e-5);return min(abs(tt.x),abs(tt.y))+.05;}
+vec3 sky(vec3 rd){float t=clamp(rd.y*2.,0.,1.);return mix(vec3(.55,.10,.42),vec3(.03,.01,.09),pow(t,.5));}
+void main(){vec2 uv=(gl_FragCoord.xy*2.-R)/R.y;float z=T*9.;
+ vec3 ro=vec3(sin(T*.13)*2.,11.+sin(T*.21)*3.,z);vec3 ta=ro+vec3(sin(T*.07)*.4,-.28,1.);
+ vec3 f=normalize(ta-ro),r=normalize(cross(vec3(0,1,0),f)),u=cross(f,r);vec3 rd=normalize(f*1.5+uv.x*r+uv.y*u);
+ float t=0.;vec3 p;bool hit=false;for(int i=0;i<96;i++){p=ro+rd*t;float d=map(p);if(d<.02){hit=true;break;}t+=min(d,cx(p,rd));if(t>220.)break;}
+ vec3 fog=vec3(.30,.06,.30);vec3 col=sky(rd);
+ if(hit){vec2 e=vec2(.01,0);vec3 n=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
+  if(p.y<.03){vec2 rl=mod(p.xz,10.);float lane=step(abs(p.x-0.),.12)*step(.5,fract(p.z*.25));
+   col=vec3(.04,.02,.07)+vec3(1.,.2,.6)*.25*exp(-abs(p.x)*.4)+vec3(.0,.9,1.)*.12*exp(-abs(abs(p.x)-4.)*1.5)+lane*vec3(.9,.8,.5)*.6;
+   col+=sky(reflect(rd,n))*.25;}
+  else{vec3 a=abs(n);vec2 w=a.x>.5?p.zy:p.xy;vec2 g=floor(w*vec2(1.,.8));vec2 fw=fract(w*vec2(1.,.8));
+   float win=step(.25,fw.x)*step(fw.x,.75)*step(.3,fw.y)*step(fw.y,.8);float on=step(.55,h1(g+floor(p.xz/10.)*7.));
+   vec3 wc=mix(vec3(1.,.25,.7),vec3(0.,.95,1.),h1(g*1.7));wc=mix(wc,vec3(1.,.75,.4),step(.6,h1(g*3.1)));
+   col=vec3(.05,.03,.09)+win*on*wc*1.4+n.y*.05;
+   float edge=step(bh(floor(p.xz/10.))-.4,p.y);col+=edge*vec3(1.,.2,.7)*.8;}
+  col=mix(col,fog,1.-exp(-t*.012));}
+ float rain=step(.985,h1(floor(vec2(uv.x*140.,uv.y*6.+T*14.+h1(vec2(floor(uv.x*140.)))*9.))));col+=rain*vec3(.45,.55,.75)*.5;
+ float s=step(.5,fract(T*2.5));vec3 pol=mix(vec3(1.,.05,.15),vec3(.1,.3,1.),s);col+=pol*W*.16*(1.-gl_FragCoord.y/R.y)*(.6+.4*sin(T*20.));
+ col+=F*vec3(1.,.6,.3)*.6;
+ col*=1.-.35*dot(uv*.6,uv*.6);gl_FragColor=vec4(pow(col,vec3(.9)),1.);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));}return o;}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return;}gl.useProgram(pr);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uW=gl.getUniformLocation(pr,'W'),uF=gl.getUniformLocation(pr,'F');
+let sc=.5,last=performance.now(),slow=0,flash=0;window.RS6Flash=()=>{flash=1;};
+function size(){const w=innerWidth,h=innerHeight;cv.width=Math.max(2,w*sc|0);cv.height=Math.max(2,h*sc|0);gl.viewport(0,0,cv.width,cv.height);}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){const dt=now-last;last=now;if(dt>45&&sc>.3){if(++slow>20){sc=Math.max(.3,sc-.1);size();slow=0;}}else slow=0;
+ flash*=.9;gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,reduce?20:now/1000);gl.uniform1f(uW,window.RS6W||0);gl.uniform1f(uF,flash);
+ gl.drawArrays(gl.TRIANGLES,0,3);if(!document.hidden&&!reduce)requestAnimationFrame(frame);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reduce){last=performance.now();requestAnimationFrame(frame);}});
+requestAnimationFrame(frame);
+})();
+</script>
 <div id="fxLayer"></div>
 <header>
   <div class="server-badge">RS6 ROLEPLAY & TAKTİK OPERASYON SUNUCUSU // LEONIDA</div>
   <h1><span>RS6</span> OPERASYON REHBERİ</h1>
   <p class="subtitle">5 Bölüm, 91 Ana Görev, 65-70 Saatlik Ana Hikaye ve 200+ Saatlik Açık Dünya Deneyimi. Tomy, Luna ve Apollo ile Vice City yeraltı dünyasını ele geçir.</p>
+  <a class="play3d" href="game/">▶ 3D OYNA</a>
 </header>
 
 <div class="container">
@@ -245,13 +298,14 @@ function resolve(k, n){
 function hud(){
  const done = Object.values(S.done).filter(Boolean).length;
  $("hudChar").textContent = CHARS[S.char].name; $("hudDone").textContent = done + " / " + TOTAL; $("hudBar").style.width = (done / TOTAL * 100) + "%";
- $("hudWanted").textContent = "★".repeat(S.wanted) + "☆".repeat(5 - S.wanted); $("hudCash").textContent = "$" + S.cash.toLocaleString("tr-TR") + " · " + S.rep + " İTB";
+ window.RS6W=S.wanted; $("hudWanted").textContent = "★".repeat(S.wanted) + "☆".repeat(5 - S.wanted); $("hudCash").textContent = "$" + S.cash.toLocaleString("tr-TR") + " · " + S.rep + " İTB";
  document.getElementById("fxLayer").classList.toggle("siren-active", S.wanted >= 3);
 }
 function log(t){ const p = document.createElement("p"); const d = new Date(); p.innerHTML = `<span>[${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}]</span> ${t}`; $("log").prepend(p); while ($("log").children.length > 40) $("log").lastChild.remove(); }
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
 function fx(type){
  const L = $("fxLayer");
+ if (type === "shake" && window.RS6Flash) window.RS6Flash();
  if (type === "shake"){ document.body.classList.remove("shake-fx"); void document.body.offsetWidth; document.body.classList.add("shake-fx"); }
  if (type === "siren"){ L.classList.add("siren-active"); setTimeout(() => { if (S.wanted < 3) L.classList.remove("siren-active"); }, 3200); }
  if (type === "bullet"){ L.classList.add("bullet"); setTimeout(() => L.classList.remove("bullet"), 2200); }
