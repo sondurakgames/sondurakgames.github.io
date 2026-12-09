@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RS6 // LEONIDA OPERASYON & ROLEPLAY SUNUCUSU</title>
+<style>
+:root{--neon-pink:#ff2a85;--neon-cyan:#00f3ff;--neon-gold:#ffcc00;--bg-dark:#090a0f;--panel-bg:rgba(18,22,33,.92);--border-glow:rgba(0,243,255,.3);--text-main:#e6edf3;--text-muted:#8b949e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top right,#1b102c,var(--bg-dark) 60%);color:var(--text-main);line-height:1.6;overflow-x:hidden;min-height:100vh}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,3px)}}
+.shake-fx{animation:shake .4s ease-in-out}
+@keyframes sirenPulse{0%,100%{box-shadow:inset 0 0 0 transparent}25%{box-shadow:inset 0 0 90px rgba(255,0,55,.65)}75%{box-shadow:inset 0 0 90px rgba(0,140,255,.65)}}
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:50}
+#fxLayer.siren-active{animation:sirenPulse .8s infinite}
+#fxLayer.bullet{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,20,40,.75));backdrop-filter:grayscale(.6) contrast(1.15)}
+#fxLayer.flash{background:rgba(255,255,255,.75);transition:background .5s}
+header{background:linear-gradient(180deg,rgba(255,42,133,.18) 0%,rgba(9,10,15,.95) 100%);border-bottom:2px solid var(--neon-pink);padding:35px 20px;text-align:center;position:relative}
+.server-badge{display:inline-block;background:rgba(0,243,255,.15);border:1px solid var(--neon-cyan);color:var(--neon-cyan);padding:4px 14px;border-radius:20px;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 18px rgba(255,42,133,.7)}
+h1 span{color:var(--neon-cyan)}
+.subtitle{max-width:780px;margin:12px auto 0;color:#c9d1d9;font-size:1.05rem}
+.container{max-width:1200px;margin:0 auto;padding:25px 20px}
+.hud-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;background:var(--panel-bg);border:1px solid var(--border-glow);border-radius:12px;padding:18px;margin-bottom:25px;box-shadow:0 8px 32px rgba(0,0,0,.5);position:sticky;top:8px;z-index:20;backdrop-filter:blur(6px)}
+.hud-stat{border-left:3px solid var(--neon-cyan);padding-left:12px}
+.hud-stat small{color:var(--text-muted);text-transform:uppercase;font-size:.75rem;letter-spacing:1px}
+.hud-stat div{font-size:1.2rem;font-weight:bold;color:#fff}
+.progress-wrap{background:#161b22;height:10px;border-radius:5px;margin-top:6px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--neon-pink),var(--neon-cyan));transition:width .3s ease}
+.stars{color:var(--neon-gold);letter-spacing:3px}
+.fx-controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;justify-content:center}
+.fx-btn{background:rgba(255,255,255,.06);border:1px solid var(--neon-pink);color:#fff;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600;letter-spacing:.5px;transition:all .2s;font-size:.92rem}
+.fx-btn:hover{background:var(--neon-pink);box-shadow:0 0 15px rgba(255,42,133,.6)}
+.fx-btn.cyan{border-color:var(--neon-cyan)}
+.fx-btn.cyan:hover{background:var(--neon-cyan);color:#000;box-shadow:0 0 15px rgba(0,243,255,.6)}
+.fx-btn.gold{border-color:var(--neon-gold)}
+.fx-btn.gold:hover{background:var(--neon-gold);color:#000}
+.radio-log{background:#05070a;border:1px solid #30363d;border-left:4px solid var(--neon-gold);padding:14px 18px;border-radius:8px;font-family:Consolas,monospace;font-size:.92rem;color:var(--neon-gold);margin-bottom:30px;height:150px;overflow-y:auto}
+.radio-log p{margin-bottom:4px}.radio-log p span{color:var(--text-muted)}
+.section-title{font-size:1.5rem;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px;border-bottom:1px solid #30363d;padding-bottom:8px;color:var(--neon-cyan)}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:35px}
+.char-card{background:var(--panel-bg);border:1px solid #30363d;border-radius:12px;padding:20px;cursor:pointer;transition:all .25s;position:relative}
+.char-card:hover,.char-card.active{border-color:var(--neon-pink);transform:translateY(-4px);box-shadow:0 10px 25px rgba(255,42,133,.2)}
+.char-card.active::after{content:"AKTİF OPERATÖR";position:absolute;top:14px;right:14px;background:var(--neon-pink);font-size:.7rem;font-weight:bold;padding:3px 8px;border-radius:4px}
+.char-role{color:var(--neon-cyan);font-size:.85rem;font-weight:bold;text-transform:uppercase}
+.char-name{font-size:1.6rem;margin:4px 0 10px}
+.char-card p{font-size:.92rem;color:#c9d1d9}
+.skill-tag{display:inline-block;background:rgba(0,243,255,.1);border:1px solid rgba(0,243,255,.3);padding:3px 9px;border-radius:5px;font-size:.8rem;margin-top:8px;margin-right:5px}
+.ability{margin-top:12px;width:100%}
+.gear-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:35px}
+.gear-item{background:var(--panel-bg);border:1px solid #30363d;border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;position:relative}
+.gear-item:hover{border-color:var(--neon-gold)}
+.gear-item.on{border-color:var(--neon-gold);box-shadow:0 0 14px rgba(255,204,0,.25)}
+.gear-item.on::after{content:"✔ YÜKLENDİ";position:absolute;top:12px;right:12px;font-size:.7rem;color:#000;background:var(--neon-gold);padding:2px 7px;border-radius:4px;font-weight:bold}
+.gear-item h4{color:var(--neon-gold);margin-bottom:6px}
+.gear-item p{font-size:.88rem;color:var(--text-muted)}
+.gear-item .slot{font-size:.72rem;color:var(--neon-cyan);text-transform:uppercase;letter-spacing:1px}
+.chapter-box{background:var(--panel-bg);border:1px solid #30363d;border-radius:12px;padding:22px;margin-bottom:24px}
+.chapter-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;cursor:pointer}
+.chapter-header h3{color:var(--neon-pink);font-size:1.3rem}
+.chapter-meta{background:rgba(255,255,255,.08);padding:4px 12px;border-radius:6px;font-size:.85rem;color:var(--neon-cyan)}
+.chapter-desc{color:#c9d1d9;margin-bottom:12px;font-size:.95rem}
+.chapter-box.locked{opacity:.55}
+.missions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.chapter-box.closed .missions-grid{display:none}
+.mission-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid #21262d;padding:9px 12px;border-radius:6px;cursor:pointer;font-size:.9rem;transition:background .2s;user-select:none}
+.mission-item:hover{background:rgba(0,243,255,.08);border-color:var(--neon-cyan)}
+.mission-item.done{text-decoration:line-through;color:var(--text-muted);border-color:#238636;background:rgba(35,134,54,.12)}
+.mission-item input{accent-color:var(--neon-cyan);width:16px;height:16px;cursor:pointer;flex:none}
+.mission-item b{color:var(--neon-cyan);font-size:.75rem;flex:none}
+.gm{background:linear-gradient(135deg,rgba(255,42,133,.12),rgba(0,243,255,.08));border:1px solid var(--neon-pink);border-radius:12px;padding:20px;margin-bottom:35px}
+.gm h3{color:var(--neon-gold);margin-bottom:6px}
+.gm .scene{white-space:pre-line;color:#e6edf3;margin:10px 0 14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.choice{background:rgba(0,0,0,.35);border:1px solid var(--neon-cyan);border-radius:10px;padding:12px;cursor:pointer;color:#fff;text-align:left;font-size:.92rem}
+.choice:hover{background:rgba(0,243,255,.12)}
+.choice strong{color:var(--neon-cyan);display:block}
+.result{margin-top:12px;font-family:Consolas,monospace;color:var(--neon-gold);white-space:pre-line}
+footer{text-align:center;color:var(--text-muted);font-size:.8rem;padding:30px 20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1117;border:1px solid var(--neon-cyan);color:#fff;padding:10px 18px;border-radius:8px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;font-weight:600}
+.toast.on{opacity:1}
+@media(max-width:600px){.hud-bar{position:static}}
+</style>
+</head>
+<body>
+<div id="fxLayer"></div>
+<header>
+  <div class="server-badge">RS6 ROLEPLAY & TAKTİK OPERASYON SUNUCUSU // LEONIDA</div>
+  <h1><span>RS6</span> OPERASYON REHBERİ</h1>
+  <p class="subtitle">5 Bölüm, 91 Ana Görev, 65-70 Saatlik Ana Hikaye ve 200+ Saatlik Açık Dünya Deneyimi. Tomy, Luna ve Apollo ile Vice City yeraltı dünyasını ele geçir.</p>
+</header>
+
+<div class="container">
+  <!-- CANLI SUNUCU HUD -->
+  <div class="hud-bar">
+    <div class="hud-stat"><small>Aktif Karakter</small><div id="hudChar">TOMY</div></div>
+    <div class="hud-stat"><small>Görev İlerlemesi</small><div id="hudDone">0 / 91</div><div class="progress-wrap"><div class="progress-fill" id="hudBar"></div></div></div>
+    <div class="hud-stat"><small>Aranma Seviyesi</small><div class="stars" id="hudWanted">☆☆☆☆☆</div></div>
+    <div class="hud-stat"><small>Kasa / İtibar</small><div id="hudCash">$0 · 0 İTB</div></div>
+  </div>
+
+  <div class="fx-controls">
+    <button class="fx-btn" data-fx="siren">🚨 Polis Sireni</button>
+    <button class="fx-btn" data-fx="shake">💥 Patlama</button>
+    <button class="fx-btn cyan" data-fx="bullet">⏱ Bullet-Time</button>
+    <button class="fx-btn cyan" data-fx="radio">📻 Telsiz Cızırtısı</button>
+    <button class="fx-btn gold" data-fx="engine">🏎 V8 Kükremesi</button>
+    <button class="fx-btn gold" data-fx="heart">💓 Kalp Atışı</button>
+    <button class="fx-btn" data-fx="clear">🧯 Aranmayı Sıfırla</button>
+  </div>
+  <div class="radio-log" id="log"></div>
+
+  <h2 class="section-title">Ekip // Operatör Seç</h2>
+  <div class="char-grid" id="chars"></div>
+
+  <h2 class="section-title">Araç & Teçhizat (en fazla 3)</h2>
+  <div class="gear-grid" id="gear"></div>
+
+  <h2 class="section-title">Game Master // Sahne</h2>
+  <div class="gm">
+    <h3 id="gmTitle"></h3>
+    <div class="scene" id="gmScene"></div>
+    <div class="choices" id="gmChoices"></div>
+    <div class="result" id="gmResult"></div>
+  </div>
+
+  <h2 class="section-title">Hikaye // 5 Bölüm · 91 Görev</h2>
+  <div id="chapters"></div>
+</div>
+<footer>RS6 hayran yapımı bir roleplay rehberidir. İlerlemen bu tarayıcıda kaydedilir.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = { get(k, d){ try { const v = localStorage.getItem("rs6_" + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+                set(k, v){ try { localStorage.setItem("rs6_" + k, JSON.stringify(v)); } catch(e){} } };
+const S = { char: store.get("char", "tomy"), done: store.get("done", {}), gear: store.get("gear", []), wanted: store.get("wanted", 0), cash: store.get("cash", 0), rep: store.get("rep", 0) };
+const save = () => { for (const k in S) store.set(k, S[k]); };
+
+// ------------------------------------------------ KARAKTERLER
+const CHARS = {
+ tomy:{name:"TOMY", role:"Taktik Sürücü", desc:"Eski sokak yarışçısı. Hızlı kaçışlar, araç modifikasyonu ve soğukkanlı saha operasyonlarında uzman.", tags:["Kaçış Sürüşü","Modifikasyon","Soğukkanlılık"], ab:"🏎 Drift Kaçışı", abTxt:"Tomy el frenini çekiyor, araç 180 derece dönüyor; siren ışıkları arkada kalıyor. Aranma -2 yıldız."},
+ luna:{name:"LUNA", role:"Stratejist & Sızma", desc:"Port Gellhorn'dan elektronik kelepçeyle yeni çıktı. Zekası ve sokak bağlantılarıyla yükseliyor; yakın dövüş ve sızma ustası.", tags:["Sızma","Yakın Dövüş","Sokak Bağlantıları"], ab:"🌑 Gölgeye Karış", abTxt:"Luna kalabalığa karışıyor, kapüşonu iniyor; kameralar onu kaybediyor. Bir sonraki görevde gizlilik avantajı."},
+ apollo:{name:"APOLLO", role:"Teknoloji & Lojistik", desc:"Ağır silah, istihbarat ve kara para lojistiğinin beyni. Şifreli iletişimi yönetir, büyük soygunları planlar.", tags:["Hacker","İstihbarat","Ağır Silah"], ab:"📡 Ağ Kesintisi", abTxt:"Apollo bir tuşa basıyor; mahallenin trafik ışıkları ve polis telsizleri 30 saniye kararıyor."},
+};
+function renderChars(){
+ $("chars").innerHTML = Object.entries(CHARS).map(([k, c]) => `<div class="char-card${S.char === k ? " active" : ""}" data-k="${k}"><div class="char-role">${c.role}</div><div class="char-name">${c.name}</div><p>${c.desc}</p>${c.tags.map(t => `<span class="skill-tag">${t}</span>`).join("")}<button class="fx-btn cyan ability" data-ab="${k}">${c.ab}</button></div>`).join("");
+ document.querySelectorAll(".char-card").forEach(el => el.onclick = e => { if (e.target.dataset.ab) return; S.char = el.dataset.k; save(); renderChars(); hud(); log("Operatör değişti: " + CHARS[S.char].name); SFX.beep(); renderGM(); });
+ document.querySelectorAll("[data-ab]").forEach(b => b.onclick = e => { e.stopPropagation(); useAbility(b.dataset.ab); });
+}
+function useAbility(k){
+ S.char = k; const c = CHARS[k]; log("⚡ " + c.name + " YETENEK: " + c.abTxt);
+ if (k === "tomy"){ S.wanted = Math.max(0, S.wanted - 2); SFX.engine(); fx("shake"); }
+ if (k === "luna"){ S.rep += 5; fx("bullet"); SFX.heart(); }
+ if (k === "apollo"){ S.wanted = Math.max(0, S.wanted - 1); SFX.radio(); }
+ save(); renderChars(); hud(); toast(c.ab + " tetiklendi!");
+}
+
+// ------------------------------------------------ TEÇHİZAT
+const GEAR = [
+ {id:"zorruso", slot:"Araç", n:"Modifiyeli Zorruso", d:"Süper spor, nitro kiti. Kaçış görevlerinde +%25 şans."},
+ {id:"suv", slot:"Araç", n:"Zırhlı SUV", d:"Yavaş ama kurşun geçirmez. Çatışmada ekip korunur."},
+ {id:"boat", slot:"Araç", n:"Sürat Teknesi", d:"Bataklık ve Ocean Beach rotaları için ideal."},
+ {id:"smg", slot:"Silah", n:"Susturuculu Mikro-SMG", d:"Sessiz, kompakt. Gizli operasyonlarda alarm riski düşük."},
+ {id:"thermal", slot:"Ekipman", n:"Termal Dürbün", d:"Duvar arkasındaki muhafızları görür."},
+ {id:"emp", slot:"Ekipman", n:"EMP Sinyal Bozucu", d:"Kameralar ve telsizler 20 saniye kör."},
+ {id:"vest", slot:"Koruma", n:"Çelik Yelek", d:"Bir isabeti hasarsız atlatırsın."},
+ {id:"drone", slot:"Ekipman", n:"Keşif Dronu", d:"Hedef binanın planını önceden çıkarır."},
+];
+function renderGear(){
+ $("gear").innerHTML = GEAR.map(g => `<div class="gear-item${S.gear.includes(g.id) ? " on" : ""}" data-g="${g.id}"><div class="slot">${g.slot}</div><h4>${g.n}</h4><p>${g.d}</p></div>`).join("");
+ document.querySelectorAll(".gear-item").forEach(el => el.onclick = () => { const id = el.dataset.g;
+  if (S.gear.includes(id)) S.gear = S.gear.filter(x => x !== id); else { if (S.gear.length >= 3){ toast("En fazla 3 teçhizat taşıyabilirsin"); return; } S.gear.push(id); log("Teçhizat yüklendi: " + GEAR.find(x => x.id === id).n); SFX.click(); }
+  save(); renderGear(); });
+}
+
+// ------------------------------------------------ BÖLÜMLER & 91 GÖREV
+const CH = [
+ {t:"1. Bölüm — Just Like Paradise", d:"Tomy ve Apollo'nun küçük kaçakçılık işleriyle başlayıp Luna'nın tahliyesine uzanan gerilimli başlangıç.", m:["Gece Teslimatı","Neon Altında Pazarlık","Liman Kayıtları","İlk Kaçış","Garaj Kirası","Kayıp Kargo","Apollo'nun Şifresi","Bataklık Rotası","Sahte Plakalar","Yağmurlu Takip","Kulüp Kapısı","Rüşvetçi Memur","Sokak Yarışı: Vice Bulvarı","Depo Baskını","Sessiz Ortak","Kara Para Turu","Avukatın Bedeli","Hapishane Ziyareti","Tahliye Planı","Son Gece Kontrolü","Kapıdaki Araba","Luna Özgür"]},
+ {t:"2. Bölüm — Paradise Lost", d:"Luna'nın Port Gellhorn'da kelepçeyle hayatta kalma mücadelesi ve ekibin yeniden birleşmesi.", m:["Kelepçe Sinyali","Şartlı Tahliye Memuru","Eski Dostlar","Port Gellhorn Gecesi","Sinyali Kandır","Motel Pazarlığı","Kaçak Mal Avı","Ağır Ceza","Gece Yarısı Buluşması","Kelepçeyi Sök","Ekip Yeniden Bir Arada"]},
+ {t:"3. Bölüm — RS6: Vice City'ye Hoş Geldin", d:"Sinfrontera Ulusal Bankası soygunu, Zorruso araç hırsızlığı ve büyük Kartel Soygunu.", m:["Şehre Dönüş","Banka Keşfi","Kasa Planı","İçerideki Adam","Kamera Haritası","Zorruso Galerisi","Anahtar Kopyası","Galeri Soygunu","Sahte Kimlikler","Sinfrontera: Giriş","Sinfrontera: Kasa","Sinfrontera: Kaçış","Polis Ablukası","Sığınak","Kartelin Gözü","Kartel Elçisi","Gizli Sevkiyat","Tekne Pususu","Kartel Deposu Keşfi","Silah Takası","Çifte Oyun","Kartel Soygunu: Hazırlık","Kartel Soygunu: Sızma","Kartel Soygunu: Ateş Hattı","Kartel Soygunu: Kaçış","Vice City'nin Yeni Adları"]},
+ {t:"4. Bölüm — Vice City, Baby", d:"Ocean Beach'te kendi suç imparatorluklarını kurma, gizli takip ve RS6 Takedown operasyonu.", m:["Ocean Beach Kulübü","İlk Yatırım","Koruma Parası","Rakip Çete","Gece Hayatı","Gizli Takip","Dinlenen Telefonlar","Köstebek Avı","Federal Gölge","Sahte Defterler","Kumarhane Ortaklığı","Yat Partisi","İhanetin Kokusu","Apollo Kayıp","Kurtarma Operasyonu","Luna'nın Hamlesi","Tomy'nin Son Yarışı","Şehir Konseyi","Medya Fırtınası","Kara Liste","Tuzak Kurulumu","RS6 Takedown: Keşif","RS6 Takedown: Gece","RS6 Takedown: Kuşatma","Kaçış Yok"]},
+ {t:"5. Bölüm — Top of the World, Ma", d:"Nefes kesen yüksek tempolu final.", m:["Son Plan","Gökdelen","Çatı Katı","Helikopter Pisti","Hesaplaşma","Leonida Gece Yarısı","Dünyanın Zirvesi"]},
+];
+const TOTAL = CH.reduce((a, c) => a + c.m.length, 0); // 91
+function renderChapters(){
+ let idx = 0;
+ $("chapters").innerHTML = CH.map((c, ci) => { const start = idx; idx += c.m.length; const done = c.m.filter((_, i) => S.done[start + i]).length;
+  return `<div class="chapter-box${ci > 0 && done === 0 && !chapterOpen(ci) ? " closed" : ""}" data-ci="${ci}"><div class="chapter-header"><h3>${c.t}</h3><span class="chapter-meta">${done} / ${c.m.length} görev ▾</span></div><p class="chapter-desc">${c.d}</p><div class="progress-wrap"><div class="progress-fill" style="width:${done / c.m.length * 100}%"></div></div>
+   <div class="missions-grid">${c.m.map((m, i) => `<label class="mission-item${S.done[start + i] ? " done" : ""}"><input type="checkbox" data-mi="${start + i}" ${S.done[start + i] ? "checked" : ""}><b>${String(start + i + 1).padStart(2, "0")}</b>${m}</label>`).join("")}</div></div>`; }).join("");
+ document.querySelectorAll("[data-mi]").forEach(cb => cb.onchange = () => { const i = +cb.dataset.mi; S.done[i] = cb.checked;
+  if (cb.checked){ const pay = 2500 + i*350; S.cash += pay; S.rep += 10; log(`✔ Görev ${i + 1} tamam: "${missionName(i)}" · +$${pay.toLocaleString("tr-TR")}`); SFX.success(); fx("flash"); }
+  save(); renderChapters(); hud(); renderGM(); });
+ document.querySelectorAll(".chapter-header").forEach(h => h.onclick = () => h.parentElement.classList.toggle("closed"));
+}
+const openState = {};
+function chapterOpen(ci){ return openState[ci]; }
+function missionName(i){ let k = i; for (const c of CH){ if (k < c.m.length) return c.m[k]; k -= c.m.length; } return ""; }
+function nextMission(){ for (let i = 0; i < TOTAL; i++) if (!S.done[i]) return i; return -1; }
+function chapterOf(i){ let k = i; for (let c = 0; c < CH.length; c++){ if (k < CH[c].m.length) return c; k -= CH[c].m.length; } return 4; }
+
+// ------------------------------------------------ GAME MASTER SAHNE ÜRETİCİSİ
+const PLACES = ["neon ışıklı Vice City bulvarında", "bataklık sınırındaki terk edilmiş iskelede", "Port Gellhorn'un yağmurlu sokaklarında", "Ocean Beach'in gece kulüplerinin arka sokağında", "limandaki konteyner labirentinde", "gökdelenin çatı katında"];
+const SOUNDS = ["V8 motorunun boğuk kükremesi", "uzaktan yaklaşan polis sirenleri", "telsizden gelen cızırtı", "yağmurun metal çatıya vuruşu", "helikopter rotorlarının gümbürtüsü"];
+const THREATS = ["İki devriye aracı çıkışı kesiyor", "Kartelin keskin nişancısı çatıda pusuda", "Güvenlik kameraları yeni sisteme geçmiş", "Bir muhbir ekibin yerini sızdırmış", "Kasa zaman kilidi 90 saniye içinde kapanıyor"];
+let rnd = Math.random;
+function pick(a){ return a[Math.floor(rnd() * a.length)]; }
+function renderGM(){
+ const n = nextMission(); $("gmResult").textContent = "";
+ if (n < 0){ $("gmTitle").textContent = "🏆 RS6 TAMAMLANDI"; $("gmScene").textContent = "Leonida artık sizin. 91 görevin hepsi bitti. Açık dünya seni bekliyor."; $("gmChoices").innerHTML = ""; return; }
+ const c = CHARS[S.char], gearTxt = S.gear.length ? S.gear.map(g => GEAR.find(x => x.id === g).n).join(", ") : "teçhizatsız";
+ $("gmTitle").textContent = `🎬 ${CH[chapterOf(n)].t.split(" — ")[0]} · Görev ${n + 1}/91: "${missionName(n)}"`;
+ $("gmScene").textContent = `Saat 0${1 + Math.floor(rnd()*4)}:${String(Math.floor(rnd()*60)).padStart(2, "0")}. ${c.name} ${pick(PLACES)}. Kulaklarda ${pick(SOUNDS)}, havada barut ve ıslak asfalt kokusu.\n${pick(THREATS)}. Kalp atışın: güm... güm... güm...\nYanındaki teçhizat: ${gearTxt}.`;
+ const opts = [
+  {k:"tomy", t:"TOMY · Gaza Bas", d:"Kontrolden çıkmaya ramak kala drift, ara sokaklardan kaçış. Yüksek hız, yüksek risk."},
+  {k:"luna", t:"LUNA · Gölgeden Vur", d:"Sessizce sız, muhafızları tek tek etkisiz bırak. Fark edilirsen her şey çöker."},
+  {k:"apollo", t:"APOLLO · Sistemi Çökert", d:"Kameraları, telsizleri ve kapıları uzaktan ele geçir. Zaman dar, şifre karmaşık."},
+ ];
+ $("gmChoices").innerHTML = opts.map(o => `<button class="choice" data-o="${o.k}"><strong>${o.t}</strong>${o.d}</button>`).join("");
+ document.querySelectorAll(".choice").forEach(b => b.onclick = () => resolve(b.dataset.o, n));
+}
+function resolve(k, n){
+ const bonus = (k === "tomy" && (S.gear.includes("zorruso") || S.gear.includes("boat"))) || (k === "luna" && (S.gear.includes("smg") || S.gear.includes("thermal"))) || (k === "apollo" && (S.gear.includes("emp") || S.gear.includes("drone")));
+ const roll = rnd() + (bonus ? 0.25 : 0) + (S.char === k ? 0.1 : 0) - S.wanted * 0.05;
+ const c = CHARS[k]; S.char = k;
+ let txt;
+ if (roll > 0.55){
+  txt = `✅ BAŞARILI — ${c.name}: ${c.abTxt}\n${bonus ? "Teçhizat tam isabet, işini kolaylaştırdı. " : ""}Görev ${n + 1} tamamlandı. Bir sonraki adıma hazırsan aşağıdan devam et.`;
+  S.done[n] = true; const pay = 2500 + n*350; S.cash += pay; S.rep += 15; SFX.success(); fx("flash"); log(`✔ "${missionName(n)}" tamamlandı (${c.name}) · +$${pay.toLocaleString("tr-TR")}`);
+ } else if (roll > 0.3){
+  txt = `⚠ KIL PAYI — Plan aksadı ama ${c.name} ekibi çıkardı. Aranma +1 yıldız. Tekrar dene ya da başka bir operatör seç.`;
+  S.wanted = Math.min(5, S.wanted + 1); fx("siren"); SFX.siren(); log(`⚠ "${missionName(n)}": ekip izlendi, aranma ${S.wanted}★`);
+ } else {
+  txt = `❌ BAŞARISIZ — Pusu! ${c.name} geri çekilmek zorunda kaldı. Aranma +2 yıldız. Teçhizatını gözden geçir.`;
+  S.wanted = Math.min(5, S.wanted + 2); fx("shake"); fx("siren"); SFX.boom(); log(`✖ "${missionName(n)}" başarısız, aranma ${S.wanted}★`);
+ }
+ save(); hud(); renderChars(); renderChapters();
+ $("gmResult").textContent = txt;
+ document.querySelectorAll(".choice").forEach(b => b.disabled = true);
+ const nb = document.createElement("button"); nb.className = "fx-btn cyan"; nb.style.marginTop = "12px"; nb.textContent = "▶ Sonraki Sahne"; nb.onclick = renderGM; $("gmResult").appendChild(document.createElement("br")); $("gmResult").appendChild(nb);
+}
+
+// ------------------------------------------------ HUD, LOG, FX
+function hud(){
+ const done = Object.values(S.done).filter(Boolean).length;
+ $("hudChar").textContent = CHARS[S.char].name; $("hudDone").textContent = done + " / " + TOTAL; $("hudBar").style.width = (done / TOTAL * 100) + "%";
+ $("hudWanted").textContent = "★".repeat(S.wanted) + "☆".repeat(5 - S.wanted); $("hudCash").textContent = "$" + S.cash.toLocaleString("tr-TR") + " · " + S.rep + " İTB";
+ document.getElementById("fxLayer").classList.toggle("siren-active", S.wanted >= 3);
+}
+function log(t){ const p = document.createElement("p"); const d = new Date(); p.innerHTML = `<span>[${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}]</span> ${t}`; $("log").prepend(p); while ($("log").children.length > 40) $("log").lastChild.remove(); }
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
+function fx(type){
+ const L = $("fxLayer");
+ if (type === "shake"){ document.body.classList.remove("shake-fx"); void document.body.offsetWidth; document.body.classList.add("shake-fx"); }
+ if (type === "siren"){ L.classList.add("siren-active"); setTimeout(() => { if (S.wanted < 3) L.classList.remove("siren-active"); }, 3200); }
+ if (type === "bullet"){ L.classList.add("bullet"); setTimeout(() => L.classList.remove("bullet"), 2200); }
+ if (type === "flash"){ L.classList.add("flash"); setTimeout(() => L.classList.remove("flash"), 120); }
+}
+document.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => {
+ const t = b.dataset.fx;
+ if (t === "siren"){ fx("siren"); SFX.siren(); log("🚨 Siren sesleri yaklaşıyor... kırmızı-mavi yansımalar ıslak asfaltta."); }
+ if (t === "shake"){ fx("shake"); fx("flash"); SFX.boom(); log("💥 Patlama! Camlar titriyor, kulaklarda çınlama."); }
+ if (t === "bullet"){ fx("bullet"); SFX.heart(); log("⏱ Bullet-time: zaman yavaşlıyor, mermiler havada süzülüyor."); }
+ if (t === "radio"){ SFX.radio(); log("📻 \"...kşşt... hedef hareket halinde... kşşt... tüm birimler...\""); }
+ if (t === "engine"){ SFX.engine(); fx("shake"); log("🏎 V8 kükrüyor, lastikler duman atıyor."); }
+ if (t === "heart"){ SFX.heart(); log("💓 Güm... güm... güm... nabız tavan."); }
+ if (t === "clear"){ S.wanted = 0; save(); hud(); $("fxLayer").classList.remove("siren-active"); log("🧯 Aranma seviyesi sıfırlandı. Şimdilik güvendesin."); SFX.click(); }
+});
+
+// ------------------------------------------------ SES (WebAudio sentezi)
+const SFX = { c:null,
+ ctx(){ if (!this.c){ const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; this.c = new A(); } if (this.c.state === "suspended") this.c.resume(); return this.c; },
+ tone(f, d, type = "sine", v = 0.1, f2 = 0, dl = 0){ const c = this.ctx(); if (!c) return; const t = c.currentTime + dl, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); },
+ noise(d, v = 0.3, fr = 1200, type = "lowpass", dl = 0){ const c = this.ctx(); if (!c) return; const b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random()*2 - 1; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + dl; s.buffer = b; f.type = type; f.frequency.value = fr; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); },
+ siren(){ for (let i = 0; i < 6; i++) this.tone(i % 2 ? 960 : 700, 0.42, "square", 0.05, 0, i*0.42); },
+ boom(){ this.noise(1.2, 0.6, 500); this.tone(70, 0.8, "sawtooth", 0.3, 30); },
+ radio(){ this.noise(0.25, 0.15, 2500, "bandpass"); this.tone(1200, 0.08, "square", 0.04, 0, 0.3); this.noise(0.5, 0.12, 2000, "bandpass", 0.4); },
+ engine(){ this.tone(60, 1.4, "sawtooth", 0.18, 180); this.tone(90, 1.4, "square", 0.06, 260); this.noise(1, 0.1, 400); },
+ heart(){ for (let i = 0; i < 4; i++){ this.tone(60, 0.15, "sine", 0.5, 40, i*0.75); this.tone(55, 0.12, "sine", 0.35, 35, i*0.75 + 0.22); } },
+ success(){ [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.25, "triangle", 0.08, 0, i*0.08)); },
+ click(){ this.tone(900, 0.05, "square", 0.04); },
+ beep(){ this.tone(1400, 0.08, "sine", 0.06); },
+};
+
+// ------------------------------------------------ BAŞLAT
+renderChars(); renderGear(); renderChapters(); hud(); renderGM();
+log("📻 RS6 sunucusuna bağlanıldı. Leonida, Vice City · hava yağmurlu, polis yoğunluğu yüksek.");
+log("Operatörünü seç, teçhizatını yükle, ilk sahneye gir.");
+</script>
+</body>
+</html>
