@@ -614,7 +614,7 @@ function driveCar(c, thr, steer, brake, dt){
   if (thr > 0) c.speed += (c.speed < 0 ? 60 : 24) * thr * dt;
   else if (thr < 0) c.speed += (c.speed > 0 ? -60 : -18) * -thr * dt;
   else c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), 14*dt);
-  if (brake) c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), 80*dt);
+  if (brake) { c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), 34*dt); if (c === player.car && Math.abs(c.speed) > 8) { c.a += steer * 2.6 * dt * Math.sign(c.speed); SND.skid(); } }
   c.speed = Math.max(-c.max*0.4, Math.min(c.max, c.speed));
   c.a += steer * 2.3 * Math.min(1, Math.abs(c.speed)/12) * Math.sign(c.speed || 1) * dt;
   c.x += Math.cos(c.a)*c.speed*dt; c.y += Math.sin(c.a)*c.speed*dt;
@@ -1248,7 +1248,8 @@ addEventListener("keydown", e => {
   if (k === "escape") closePanel();
   keys[k] = true;
 });
-addEventListener("keyup", e => { keys[keyOf(e)] = false; });
+addEventListener("keyup", e => { const k = keyOf(e); if (k === " ") e.preventDefault(); keys[k] = false; });
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("button,a,select"); if (b && b.tagName !== "SELECT") setTimeout(() => b.blur(), 0); }, true);
 addEventListener("pointerdown", e => { SND.init(); if (e.target.closest && e.target.closest("button")) SND.click(); else if (!isTouch && e.button === 0 && e.target.tagName === "CANVAS") fireGun(); }, true);
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
 const joy = {x:0, y:0, id:null};
@@ -1307,6 +1308,7 @@ const SND = {ctx:null, out:null, eng:null, sir:null, mus:null, step:0, next:0, t
   level(){ this.seq([523, 659, 784, 1047], "triangle", 0.09, 0.3, 0.13); },
   bad(){ this.seq([330, 220], "sawtooth", 0.12, 0.22, 0.07); },
   click(){ this.seq([660], "triangle", 0, 0.06, 0.07); },
+  skid(){ if (!this.ctx || save.muted) return; const t = this.ctx.currentTime; if (t < (this.skT||0)) return; this.skT = t + 0.11; this.noise(t, 0.16, 0.10, "bandpass", 2600, 6); },
   horn(){ if (!player.car) return; this.seq([392, 494], "square", 0, 0.38, 0.06); },
   noise(start, dur, vol, ftype, freq, q, dest){
     const x = this.ctx; if (!x) return;
