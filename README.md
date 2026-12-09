@@ -10,6 +10,7 @@ Free games you can play right in your browser, plus our Roblox game.
 | 🚕 **Son Durak: City Life** | Browser (PC + mobile) | https://sondurakgames.github.io/ |
 | 🏙️ **Big City Life: Jobs, Cars & Heists** | Roblox | https://www.roblox.com/games/78713341915994 |
 | 🎬 **RS6 Operasyon Rehberi** | Browser (roleplay) | https://sondurakgames.github.io/rs6/ |
+| 🌆 **RS6: Leonida 3D** | Browser 3D (WebGL) | https://sondurakgames.github.io/rs6/game/ |
 
 ## 🌊 Wave Rush: Jetski
 Fast 3D jetski racing on city and tropical canals.
