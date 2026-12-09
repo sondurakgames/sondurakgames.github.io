@@ -614,7 +614,7 @@ function driveCar(c, thr, steer, brake, dt){
   if (thr > 0) c.speed += (c.speed < 0 ? 60 : 24) * thr * dt;
   else if (thr < 0) c.speed += (c.speed > 0 ? -60 : -18) * -thr * dt;
   else c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), 14*dt);
-  if (brake) { c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), 34*dt); if (c === player.car && Math.abs(c.speed) > 8) { c.a += steer * 2.6 * dt * Math.sign(c.speed); SND.skid(); } }
+  if (brake) { c.speed -= Math.sign(c.speed) * Math.min(Math.abs(c.speed), 55*dt); if (c === player.car && Math.abs(c.speed) > 8) { c.a += steer * 2.6 * dt * Math.sign(c.speed); SND.skid(); } }
   c.speed = Math.max(-c.max*0.4, Math.min(c.max, c.speed));
   c.a += steer * 2.3 * Math.min(1, Math.abs(c.speed)/12) * Math.sign(c.speed || 1) * dt;
   c.x += Math.cos(c.a)*c.speed*dt; c.y += Math.sin(c.a)*c.speed*dt;
@@ -1178,7 +1178,7 @@ function switchChar(){
 // ============================================================ GTA MEKANIKLERI (ziplama, kosu, nitro, silah)
 function jump(){
   if (!S.playing || player.car || S.jailUntil || player.z > 0.01 || $("panel").style.display === "flex") return;
-  player.vz = 17; SND.jump();
+  player.vz = 22; SND.jump();
 }
 function reloadGun(){
   if (GUN.reload > 0 || gunAmmo() >= gunMag()) return;
@@ -1223,7 +1223,7 @@ function gunTick(dt){
   for (const c of cars.slice()) if (c.kind === "wreck" && t - c.wreckT > 25) removeCar(c);
   // ziplama fizigi
   if (player.car) { player.z = 0; player.vz = 0; }
-  else if (player.z > 0 || player.vz !== 0) { player.vz -= 42*dt; player.z += player.vz*dt; if (player.z <= 0) { player.z = 0; player.vz = 0; } }
+  else if (player.z > 0 || player.vz !== 0) { player.vz -= 72*dt; player.z += player.vz*dt; if (player.z <= 0) { player.z = 0; player.vz = 0; } }
 }
 
 // ============================================================ GIRDI
@@ -1939,7 +1939,7 @@ function update(dt, t){
     else { S.nitro = Math.min(1, S.nitro + dt*0.09); if (!panelOpen) driveCar(c, -inp.iy, inp.ix, inp.brake, dt); else driveCar(c, 0, 0, true, dt); }
     player.x = c.x; player.y = c.y;
   } else if (!panelOpen && !S.hidden) {
-    const m = Math.hypot(inp.ix, inp.iy), sp = (keys.shift || (isTouch && m > 0.97)) ? 27 : 15; player.moving = m > 0.1; player.run = sp > 20 && player.moving;
+    const m = Math.hypot(inp.ix, inp.iy), sp = (keys.shift || (isTouch && m > 0.97)) ? 40 : 24; player.moving = m > 0.1; player.run = sp > 30 && player.moving;
     if (player.moving) {
       const k = Math.min(1, m), fx = Math.cos(cam.yaw), fz = Math.sin(cam.yaw);
       const mx = fx*(-inp.iy) - fz*inp.ix, mz = fz*(-inp.iy) + fx*inp.ix, ml = Math.hypot(mx, mz) || 1;
